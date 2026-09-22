@@ -1,0 +1,43 @@
+import type { NextConfig } from "next";
+
+const ContentSecurityPolicy = `
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' 'unsafe-eval';
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  font-src 'self' https://fonts.gstatic.com;
+  img-src 'self' data: blob: /uploads/;
+  media-src 'self' /uploads/;
+  connect-src 'self';
+  frame-ancestors 'none';
+`.replace(/\n/g, ' ').trim();
+
+const securityHeaders = [
+  // 🔒 SECURITY: Prevent clickjacking
+  { key: 'X-Frame-Options', value: 'DENY' },
+  // 🔒 SECURITY: Prevent MIME type sniffing
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  // 🔒 SECURITY: Enable HSTS (1 year, include subdomains)
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
+  // 🔒 SECURITY: Control referrer info
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  // 🔒 SECURITY: Restrict browser features
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+  // 🔒 SECURITY: Content Security Policy
+  { key: 'Content-Security-Policy', value: ContentSecurityPolicy },
+  // 🔒 SECURITY: Prevent XSS in older browsers
+  { key: 'X-XSS-Protection', value: '1; mode=block' },
+];
+
+const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: securityHeaders,
+      },
+    ];
+  },
+};
+
+export default nextConfig;
+

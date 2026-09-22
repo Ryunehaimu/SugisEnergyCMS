@@ -1,0 +1,191 @@
+{
+  "hero": {
+    "visible": true,
+    "title1": "ENERGY FOR",
+    "title2": "INDONESIA",
+    "subtitle": "Pioneering responsible oil and natural gas resource exploration across prime Sumatra basins to empower national development and industrial self-reliance.",
+    "video": "/herosection.mp4",
+    "button1": "ABOUT US",
+    "button1Link": "/about",
+    "button2": "PRESIDENT'S FOREWORD",
+    "button2Link": "/foreword"
+  },
+  "mission": {
+    "visible": true,
+    "text": "\"Our goal is to make Sugih an agile energy producer for Indonesia by optimizing our portfolio of oil and natural gas assets.\"",
+    "button1": "LEARN MORE",
+    "button1Link": "/about",
+    "button2": "PRESIDENT'S FOREWORD",
+    "button2Link": "/foreword"
+  },
+  "about": {
+    "visible": true,
+    "title1": "A legacy of energy for a",
+    "title2": "connected world.",
+    "description": "Sugih, derived from the ancient Javanese word for wealth and prosperity, aims to create deep economic and societal value through disciplined exploration and production of Indonesia's vast hydrocarbon reserves, specifically crude oil and natural gas.",
+    "button": "READ COMPANY HISTORY →",
+    "buttonLink": "/about",
+    "image": "",
+    "cards": [
+      {
+        "id": "c1",
+        "title": "Sustainable Growth",
+        "description": "Developing local expertise and prioritizing environmental stewardship.",
+        "icon": "chart"
+      },
+      {
+        "id": "c2",
+        "title": "National Scale",
+        "description": "Empowering Indonesian development with robust energy supply chains.",
+        "icon": "building"
+      }
+    ],
+    "definition": {
+      "word": "Sugih",
+      "meaning": "Wealth and prosperity",
+      "description": "Our legacy of energy for Indonesia."
+    },
+    "history": {
+      "paragraphs": [
+        "A legacy of energy for a connected world."
+      ],
+      "milestones": [
+        { "date": "1990", "text": "Established in Jakarta." }
+      ]
+    },
+    "philosophy": {
+      "text": "Infinite benefit to stakeholders."
+    },
+    "vision": {
+      "text": "Growing alongside Indonesia."
+    }
+  },
+  "exploration": {
+    "visible": true,
+    "title": "The operational plan that moves energy forward.",
+    "description": "Developing significant recoverable hydrocarbon resources with institutional discipline and top-tier geological operators across proven Indonesian basins.",
+    "button": "VIEW ASSET PORTFOLIO →",
+    "buttonLink": "/assets",
+    "image": "",
+    "blocks": [
+      {
+        "id": "lemang",
+        "number": "01",
+        "name": "Lemang Block",
+        "status": "APPRAISAL & COMMERCIAL",
+        "description": "Located in Jambi and Riau provinces, Central/South Sumatra, adjacent to highly productive producing fields. Holds substantial recoverable crude oil targets with planned development wells and export tie-ins.",
+        "details": "WORKING INTEREST: CORE ASSET | FOCUS: OIL & ASSOCIATED GAS",
+        "location": "Jambi and Riau",
+        "participation": [{ "name": "PT Sugih Energy", "percentage": "100%" }],
+        "note": "Operated block."
+      },
+      {
+        "id": "kalyani",
+        "number": "02",
+        "name": "Kalyani Block",
+        "status": "EXPLORATION PHASE",
+        "description": "Situated within the South Sumatra hydrocarbon basin. Proven petroleum system validated through 2D and 3D seismic acquisition, targeting strategic structural traps and sweet-spot prospects.",
+        "details": "RESERVOIR: SANDSTONE CLASTICS | STATUS: PROSPECT DELINEATION",
+        "location": "South Sumatra",
+        "participation": [{ "name": "PT Sugih Energy", "percentage": "100%" }],
+        "note": "Farm-in opportunity available."
+      },
+      {
+        "id": "selat-panjang",
+        "number": "03",
+        "name": "Selat Panjang Block",
+        "status": "DEVELOPMENT",
+        "description": "Strategic acreage in the Central Sumatra basin with proven historic outputs. Comprehensive program focused on workover optimization, reactivation of shut-in capacity, and field development.",
+        "details": "LOCATION: RIAU COASTLINE | TYPE: ONSHORE / SHALLOW INTER-BASIN",
+        "location": "Riau Coastline",
+        "participation": [{ "name": "PT Sugih Energy", "percentage": "100%" }],
+        "note": "Currently in development phase."
+      }
+    ]
+  },
+  "strategy": {
+    "visible": true,
+    "title": "Our Vision & History",
+    "description": "Sugih Energy was established with a singular enduring purpose: to pioneer independent, national-scale upstream oil and gas exploration in Indonesia and deliver sustainable long-term value to all stakeholders.",
+    "list": [
+      "Disciplined capital allocation across high-potential Indonesian exploration basins.",
+      "Strict adherence to national SKK Migas production standards and environmental stewardship.",
+      "Transparent governance safeguarding shareholder value through public exchange listings."
+    ],
+    "button": "DISCUSS PARTNERSHIPS",
+    "buttonLink": "/about",
+    "milestones": [
+      {
+        "id": "m1",
+        "year": "1990",
+        "subtitle": "FOUNDATION",
+        "title": "Established in Jakarta",
+        "description": "Founded with a dedicated charter to develop local energy expertise. Early initiatives concentrated on commercial trading and logistics before expanding directly into upstream hydrocarbon exploration."
+      },
+      {
+        "id": "m2",
+        "year": "2002",
+        "subtitle": "CAPITAL MARKETS",
+        "title": "Listing on IDX (SUGI)",
+        "description": "Successfully executed an Initial Public Offering on the Indonesia Stock Exchange under ticker symbol SUGI, providing institutional transparency and fueling Sumatran asset acquisitions."
+      }
+    ]
+  },
+  "board": {
+    "visible": true,
+    "title": "The people that drive our energy journey.",
+    "description": "Guided by seasoned energy veterans, corporate leaders, and independent commissioners committed to world-class stewardship and operational compliance.",
+    "members": [
+      {
+        "id": "b1",
+        "name": "Andhika Anindyaguna (Bagoes)",
+        "title": "President Director / CEO",
+        "description": "Mr. Anindyaguna is the president director of Sugih Energy, responsible for the growth and development of the company.",
+        "image": "/uploads/placeholder.svg"
+      },
+      {
+        "id": "b2",
+        "name": "Fachmi Zarkasi",
+        "title": "Corporate Secretary and Director of Corporate Affairs",
+        "description": "Mr. Zarkasi is the director of corporate affairs and corporate secretary for Sugih Energy, joining the company as a board member in 2010.",
+        "image": "/uploads/placeholder.svg"
+      }
+    ],
+    "directors": [
+      {
+        "id": "b1",
+        "name": "Andhika Anindyaguna (Bagoes)",
+        "title": "President Director / CEO",
+        "description": "Mr. Anindyaguna is the president director of Sugih Energy, responsible for the growth and development of the company.",
+        "image": "/uploads/placeholder.svg"
+      }
+    ],
+    "commissioners": [
+      {
+        "id": "b5",
+        "name": "Erros Djarot",
+        "title": "President Commissioner",
+        "description": "Mr. Erros Djarot is the president commissioner of Sugih Energy.",
+        "image": "/uploads/placeholder.svg"
+      }
+    ]
+  },
+  "foreword": {
+    "visible": true,
+    "text": "Dear all, Thank you for your continued support of Sugih Energy.\n\nAs an agile and ambitious company, we are dedicated to realizing the full potential of our asset portfolio in Sumatra. By partnering with experienced field operators and adhering strictly to best practices in geological evaluation and well engineering, we are positioning Sugih to generate sustainable returns for our shareholders and contribute decisively to Indonesia's domestic energy independence.",
+    "profileName": "Andhika Anindyaguna",
+    "profileTitle": "President Director",
+    "profileImage": "/uploads/placeholder.svg",
+    "button": "VIEW BROCHURE",
+    "buttonLink": "/foreword",
+    "footerTitle": "ANNUAL COMPANY PROFILE",
+    "footerSubtitle": "Sugih Energy | Strategic Direction 2024–2028"
+  },
+  "footer": {
+    "visible": true,
+    "description": "Pioneering disciplined upstream exploration and natural resource development across Sumatra's energy corridors. Building sustainable domestic capacity for Indonesia.",
+    "headOffice": "Menara Kuningan, 22nd Floor\nJl. H.R. Rasuna Said Blok X-7 Kav. 5\nJakarta Selatan 12940, Indonesia",
+    "contact": "Email: info@sugihenergy.com\nPhone: +62 21 526 8888\nFacsimile: +62 21 526 8889",
+    "copyright": "© 2024 PT Sugih Energy Tbk. All rights reserved. Registered with the Financial Services Authority (OJK)."
+  }
+}
