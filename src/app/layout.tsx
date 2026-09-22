@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import SiteChrome from "@/components/SiteChrome";
 import cmsData from "@/data/cms.json";
 
 const inter = Inter({
@@ -28,9 +27,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#0B1117] text-foreground">
         <Providers>
-          <Navbar />
-          {children}
-          <Footer cms={cmsData} />
+          <SiteChrome cms={cmsData}>
+            {children}
+          </SiteChrome>
         </Providers>
       </body>
     </html>

@@ -29,6 +29,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Keep native addons on the Node server (not Edge/middleware)
+  serverExternalPackages: ['bcrypt', 'node-gyp-build', '@prisma/client', 'prisma'],
+
   async headers() {
     return [
       {
