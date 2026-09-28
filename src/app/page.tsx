@@ -94,7 +94,7 @@ export default async function Home() {
       {cms.about?.visible !== false && (
         <section id="about" className="py-24 bg-[#FAF9F6] text-gray-900">
           <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-16">
+            <div className="grid lg:grid-cols-2 gap-10 lg:gap-16">
               <div>
                 <span className="text-[#FF6B00] font-bold text-[10px] tracking-widest uppercase mb-4 block">ABOUT US</span>
                 <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
@@ -244,7 +244,7 @@ export default async function Home() {
       {cms.strategy?.visible !== false && (
         <section id="strategy" className="py-24 bg-[#0B1117] text-white relative border-t border-white/5">
           <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-            <div className="grid lg:grid-cols-5 gap-16">
+            <div className="grid lg:grid-cols-5 gap-10 lg:gap-16">
               <div className="lg:col-span-2">
                 <span className="text-[#FF6B00] font-bold text-[10px] tracking-widest uppercase mb-4 block">LONG-TERM STRATEGY</span>
                 <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">{cms.strategy.title}</h2>
@@ -268,17 +268,17 @@ export default async function Home() {
                 )}
               </div>
 
-              <div className="lg:col-span-3">
-                <div className="grid sm:grid-cols-2 gap-6 h-full">
+              <div className="lg:col-span-3 min-w-0">
+                <div className="flex gap-6 h-full overflow-x-auto pb-6 snap-x snap-mandatory custom-scrollbar">
                   {(cms.strategy.milestones || []).map((m: any, i: number) => (
-                    <div key={m.id} className="bg-[#111822] rounded-2xl p-8 flex flex-col justify-between border border-white/5 shadow-2xl h-full min-h-[300px]">
+                    <div key={m.id} className="w-[85vw] sm:w-[calc(50%-12px)] flex-none snap-start bg-[#111822] rounded-2xl p-8 flex flex-col justify-between border border-white/5 shadow-2xl h-full min-h-[300px]">
                       <div>
                         <p className="text-[#FF6B00] font-black text-5xl mb-4">{m.year}</p>
                         <p className="text-gray-400 text-[10px] font-bold tracking-widest mb-4 uppercase">{m.subtitle}</p>
                         <h4 className="text-white font-bold text-xl mb-4 tracking-tight">{m.title}</h4>
                         <p className="text-gray-400 text-[13px] leading-relaxed mb-8">{m.description}</p>
                       </div>
-                      <div className="text-gray-600 text-[9px] font-bold tracking-widest uppercase">
+                      <div className="text-gray-600 text-[9px] font-bold tracking-widest uppercase mt-auto">
                         MILESTONE 0{i + 1} // {m.subtitle}
                       </div>
                     </div>

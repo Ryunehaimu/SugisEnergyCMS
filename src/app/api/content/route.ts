@@ -3,15 +3,22 @@ import type { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cmsPayloadSchema } from '@/lib/validations';
 import { apiHandler } from '@/lib/api-handler';
+import cmsFallback from '@/data/cms.json';
 
 export async function GET(request: NextRequest) {
   return apiHandler(request, async () => {
-    const contents = await prisma.cmsContent.findMany();
+    // Merge DB rows over the cms.json defaults so the admin panel always
+    // shows every section, even before anything has been saved.
+    const data: Record<string, unknown> = { ...(cmsFallback as object) };
 
-    const data: Record<string, unknown> = {};
-    contents.forEach((item: { key: string; data: unknown }) => {
-      data[item.key] = item.data;
-    });
+    try {
+      const contents = await prisma.cmsContent.findMany();
+      contents.forEach((item: { key: string; data: unknown }) => {
+        data[item.key] = item.data;
+      });
+    } catch (error) {
+      console.error('Error fetching CMS data from DB:', error);
+    }
 
     return NextResponse.json(data);
   });

@@ -1,4 +1,4 @@
-import cmsData from '@/data/cms.json';
+import { getCmsData } from '@/lib/cms';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -7,8 +7,12 @@ export const metadata: Metadata = {
   description: 'Learn about PT Sugih Energy Tbk — our history, philosophy, vision, and company structure.',
 };
 
-export default function AboutPage() {
-  const cms = cmsData;
+// CMS content lives in the database — render at request time.
+export const dynamic = 'force-dynamic';
+
+export default async function AboutPage() {
+  const cms = await getCmsData();
+  const page = cms.aboutPage;
 
   return (
     <main className="bg-[#0B1117] min-h-screen text-white pt-28">
@@ -16,12 +20,13 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="pt-16 pb-24">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-          <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">ABOUT US</span>
+          <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">{page.hero.label}</span>
           <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-[0.95] mb-8 max-w-3xl">
-            A legacy of <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#FF9B44]">energy</span><br />for Indonesia.
+            {page.hero.title1}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#FF9B44]">{page.hero.title2}</span>
           </h1>
           <p className="text-xl text-gray-400 max-w-2xl leading-relaxed">
-            {cms.about.definition.description}
+            {page.hero.subtitle}
           </p>
         </div>
       </section>
@@ -32,25 +37,21 @@ export default function AboutPage() {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
               <div className="inline-block bg-primary/10 border border-primary/20 rounded-2xl px-8 py-6 mb-8">
-                <p className="text-primary font-black text-2xl tracking-tight">{cms.about.definition.word}</p>
-                <p className="text-gray-300 text-xl italic mt-1">"{cms.about.definition.meaning}"</p>
+                <p className="text-primary font-black text-2xl tracking-tight">{page.definition.word}</p>
+                <p className="text-gray-300 text-xl italic mt-1">&ldquo;{page.definition.meaning}&rdquo;</p>
               </div>
               <p className="text-gray-400 text-lg leading-relaxed">
-                {cms.about.definition.description}
+                {page.definition.description}
               </p>
             </div>
             <div className="flex flex-col gap-6">
-              {[
-                { label: 'Est.', value: '1990', desc: 'Founded in Jakarta, Indonesia' },
-                { label: 'Listed', value: 'SUGI', desc: 'Indonesia Stock Exchange (IDX)' },
-                { label: 'Focus', value: 'E&P', desc: 'Upstream Oil & Gas, Sumatra basins' },
-              ].map((item) => (
-                <div key={item.label} className="bg-white/[0.03] border border-white/5 rounded-2xl p-6 flex items-center gap-6">
+              {page.stats.map((item: { id: string; label: string; value: string; description: string }) => (
+                <div key={item.id} className="bg-white/[0.03] border border-white/5 rounded-2xl p-6 flex items-center gap-6">
                   <div className="min-w-[80px]">
                     <span className="text-gray-500 text-xs uppercase tracking-wider block mb-1">{item.label}</span>
                     <span className="text-primary font-black text-3xl">{item.value}</span>
                   </div>
-                  <p className="text-gray-400">{item.desc}</p>
+                  <p className="text-gray-400">{item.description}</p>
                 </div>
               ))}
             </div>
@@ -61,18 +62,18 @@ export default function AboutPage() {
       {/* History */}
       <section className="py-24">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-          <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">OUR HISTORY</span>
-          <h2 className="text-4xl md:text-5xl font-bold mb-8 tracking-tight">From trading to energy exploration.</h2>
+          <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">{page.history.label}</span>
+          <h2 className="text-4xl md:text-5xl font-bold mb-8 tracking-tight">{page.history.title}</h2>
           <div className="grid lg:grid-cols-2 gap-16 mb-16">
             <div className="space-y-6">
-              {cms.about.history.paragraphs.map((p, i) => (
+              {page.history.paragraphs.map((p: string, i: number) => (
                 <p key={i} className="text-gray-400 leading-relaxed text-lg">{p}</p>
               ))}
             </div>
             <div>
               <div className="relative pl-6 border-l border-white/10">
-                {cms.about.history.milestones.map((m, i) => (
-                  <div key={i} className="relative mb-8 last:mb-0">
+                {page.history.milestones.map((m: { id: string; date: string; text: string }) => (
+                  <div key={m.id} className="relative mb-8 last:mb-0">
                     <div className="absolute -left-[25px] top-1 w-3 h-3 rounded-full bg-primary border-2 border-[#0B1117]" />
                     <span className="text-primary text-xs font-bold uppercase tracking-wider block mb-1">{m.date}</span>
                     <p className="text-gray-300 leading-relaxed">{m.text}</p>
@@ -89,9 +90,9 @@ export default function AboutPage() {
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
-              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">OUR PHILOSOPHY</span>
-              <h2 className="text-4xl md:text-5xl font-bold mb-8 tracking-tight">∞ Infinite benefit to stakeholders.</h2>
-              <p className="text-gray-400 text-lg leading-relaxed">{cms.about.philosophy.text}</p>
+              <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">{page.philosophy.label}</span>
+              <h2 className="text-4xl md:text-5xl font-bold mb-8 tracking-tight">{page.philosophy.title}</h2>
+              <p className="text-gray-400 text-lg leading-relaxed">{page.philosophy.text}</p>
             </div>
             <div className="flex justify-center">
               <div className="w-64 h-64 rounded-full border-2 border-primary/30 flex items-center justify-center relative">
@@ -109,18 +110,22 @@ export default function AboutPage() {
       {/* Vision */}
       <section id="vision" className="py-24">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-          <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">OUR VISION</span>
-          <h2 className="text-4xl md:text-5xl font-bold mb-12 tracking-tight max-w-2xl">Growing alongside Indonesia.</h2>
+          <span className="text-primary font-bold text-sm tracking-widest uppercase mb-4 block">{page.vision.label}</span>
+          <h2 className="text-4xl md:text-5xl font-bold mb-12 tracking-tight max-w-2xl">{page.vision.title}</h2>
           <div className="max-w-3xl bg-white/[0.03] border border-white/5 rounded-3xl p-10">
-            <p className="text-gray-300 text-xl leading-relaxed whitespace-pre-line">{cms.about.vision.text}</p>
+            <p className="text-gray-300 text-xl leading-relaxed whitespace-pre-line">{page.vision.text}</p>
           </div>
-          <div className="flex gap-4 mt-12">
-            <Link href="/assets" className="bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-full font-bold tracking-wider text-sm transition-all shadow-lg shadow-primary/25">
-              VIEW OUR ASSETS
-            </Link>
-            <Link href="/board" className="bg-white/10 hover:bg-white/20 border border-white/10 text-white px-8 py-4 rounded-full font-bold tracking-wider text-sm transition-all">
-              MEET THE BOARD
-            </Link>
+          <div className="flex gap-4 mt-12 flex-wrap">
+            {page.vision.button && (
+              <Link href={page.vision.buttonLink || '/assets'} className="bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-full font-bold tracking-wider text-sm transition-all shadow-lg shadow-primary/25">
+                {page.vision.button}
+              </Link>
+            )}
+            {page.vision.button2 && (
+              <Link href={page.vision.button2Link || '/board'} className="bg-white/10 hover:bg-white/20 border border-white/10 text-white px-8 py-4 rounded-full font-bold tracking-wider text-sm transition-all">
+                {page.vision.button2}
+              </Link>
+            )}
           </div>
         </div>
       </section>
