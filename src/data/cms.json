@@ -39,25 +39,86 @@
         "description": "Empowering Indonesian development with robust energy supply chains.",
         "icon": "building"
       }
-    ],
+    ]
+  },
+  "aboutPage": {
+    "visible": true,
+    "hero": {
+      "label": "ABOUT US",
+      "title1": "A legacy of ",
+      "title2": "energy for Indonesia.",
+      "subtitle": "Sugih aspires to create wealth and value for shareholders through the exploration, development and production of Indonesia's vast energy resources, specifically oil and natural gas."
+    },
     "definition": {
       "word": "Sugih",
       "meaning": "Wealth and prosperity",
-      "description": "Our legacy of energy for Indonesia."
+      "description": "Sugih's name comes from the ancient Javanese word 'sugih' meaning wealth and prosperity. Sugih aims not only to create wealth and prosperity for the company and its shareholders, but for all stakeholders in Indonesia as well."
     },
+    "stats": [
+      {
+        "id": "st1",
+        "label": "Est.",
+        "value": "1990",
+        "description": "Established in Indonesia in March 1990"
+      },
+      {
+        "id": "st2",
+        "label": "Listed",
+        "value": "SUGI",
+        "description": "Listed on the Indonesia Stock Exchange in 2002"
+      },
+      {
+        "id": "st3",
+        "label": "Focus",
+        "value": "E&P",
+        "description": "Upstream oil and gas exploration in Sumatra"
+      }
+    ],
     "history": {
+      "label": "OUR HISTORY",
+      "title": "From trading to energy exploration.",
       "paragraphs": [
-        "A legacy of energy for a connected world."
+        "Sugih Energy was established in Indonesia in March 1990, under the name PT Saranatama Unimada Gunabina International, later PT Sugi Samapersada. Traditionally a trading and energy services company, the company ventured into energy exploration in June 2006 with the goal of creating greater shareholder value from Indonesia's vast natural resources.",
+        "The company was listed on the Indonesia Stock Exchange in 2002.",
+        "In March 2010, in line with the company's new goal of becoming an energy producer in Indonesia, the company again changed its name to PT Sugih Energy Tbk.",
+        "The company is now growing within the energy sector. The company aims to grow alongside Indonesia in its journey."
       ],
       "milestones": [
-        { "date": "1990", "text": "Established in Jakarta." }
+        {
+          "id": "hm1",
+          "date": "March 1990",
+          "text": "Established in Indonesia as PT Saranatama Unimada Gunabina International (later PT Sugi Samapersada)."
+        },
+        {
+          "id": "hm2",
+          "date": "2002",
+          "text": "Listed on the Indonesia Stock Exchange."
+        },
+        {
+          "id": "hm3",
+          "date": "June 2006",
+          "text": "Ventured into energy exploration."
+        },
+        {
+          "id": "hm4",
+          "date": "March 2010",
+          "text": "Renamed PT Sugih Energy Tbk, in line with the company's goal of becoming an energy producer."
+        }
       ]
     },
     "philosophy": {
-      "text": "Infinite benefit to stakeholders."
+      "label": "OUR PHILOSOPHY",
+      "title": "∞ Infinite benefit to stakeholders.",
+      "text": "Sugih's logo is based around the principle of infinity, and is symbolic of our company's goal to create continuous and infinite benefits for our stakeholders. While energy sources in Indonesia are limited and finite, the benefits they can bring to society are infinite and immeasurable. Our goal is to bring long-term, sustainable wealth and benefits to those who put their faith in Sugih."
     },
     "vision": {
-      "text": "Growing alongside Indonesia."
+      "label": "OUR VISION",
+      "title": "Growing alongside Indonesia.",
+      "text": "Sugih's vision is to create value for our shareholders and stakeholders through our focus on Indonesia's vast energy resources. Sugih hopes to grow alongside Indonesia in the country's journey forward.",
+      "button": "VIEW OUR ASSETS",
+      "buttonLink": "/assets",
+      "button2": "MEET THE BOARD",
+      "button2Link": "/board"
     }
   },
   "exploration": {
@@ -74,10 +135,7 @@
         "name": "Lemang Block",
         "status": "APPRAISAL & COMMERCIAL",
         "description": "Located in Jambi and Riau provinces, Central/South Sumatra, adjacent to highly productive producing fields. Holds substantial recoverable crude oil targets with planned development wells and export tie-ins.",
-        "details": "WORKING INTEREST: CORE ASSET | FOCUS: OIL & ASSOCIATED GAS",
-        "location": "Jambi and Riau",
-        "participation": [{ "name": "PT Sugih Energy", "percentage": "100%" }],
-        "note": "Operated block."
+        "details": "WORKING INTEREST: CORE ASSET | FOCUS: OIL & ASSOCIATED GAS"
       },
       {
         "id": "kalyani",
@@ -85,10 +143,7 @@
         "name": "Kalyani Block",
         "status": "EXPLORATION PHASE",
         "description": "Situated within the South Sumatra hydrocarbon basin. Proven petroleum system validated through 2D and 3D seismic acquisition, targeting strategic structural traps and sweet-spot prospects.",
-        "details": "RESERVOIR: SANDSTONE CLASTICS | STATUS: PROSPECT DELINEATION",
-        "location": "South Sumatra",
-        "participation": [{ "name": "PT Sugih Energy", "percentage": "100%" }],
-        "note": "Farm-in opportunity available."
+        "details": "RESERVOIR: SANDSTONE CLASTICS | STATUS: PROSPECT DELINEATION"
       },
       {
         "id": "selat-panjang",
@@ -96,12 +151,103 @@
         "name": "Selat Panjang Block",
         "status": "DEVELOPMENT",
         "description": "Strategic acreage in the Central Sumatra basin with proven historic outputs. Comprehensive program focused on workover optimization, reactivation of shut-in capacity, and field development.",
-        "details": "LOCATION: RIAU COASTLINE | TYPE: ONSHORE / SHALLOW INTER-BASIN",
-        "location": "Riau Coastline",
-        "participation": [{ "name": "PT Sugih Energy", "percentage": "100%" }],
-        "note": "Currently in development phase."
+        "details": "LOCATION: RIAU COASTLINE | TYPE: ONSHORE / SHALLOW INTER-BASIN"
       }
     ]
+  },
+  "assetsPage": {
+    "visible": true,
+    "hero": {
+      "label": "EXPLORATION & PRODUCTION",
+      "title1": "Sumatra's premier ",
+      "title2": "hydrocarbon asset portfolio.",
+      "subtitle": "Three strategically located blocks across Sumatra's proven petroleum basins, with aggregate prospective resources of over 511 million barrels of oil and 467 Bcf of natural gas."
+    },
+    "stats": [
+      {
+        "id": "as1",
+        "value": "3",
+        "label": "Active Blocks"
+      },
+      {
+        "id": "as2",
+        "value": "511M",
+        "label": "Bbls Oil Resources*"
+      },
+      {
+        "id": "as3",
+        "value": "467",
+        "label": "Bcf Gas Resources*"
+      },
+      {
+        "id": "as4",
+        "value": "Sumatra",
+        "label": "Operating Region"
+      }
+    ],
+    "statsNote": "* Gross recoverable prospective resources — DeGolyer & MacNaughton (Lemang block)",
+    "blocks": [
+      {
+        "id": "lemang",
+        "name": "Lemang Block",
+        "location": "Sumatra, Indonesia",
+        "description": "The Lemang block is located in Sumatra, Indonesia, a region with one of the highest technical success rates in the world for oil and gas exploration. The Lemang block is adjacent to the Jabung block, operated by PetroChina, an already producing block with daily output of approximately 53,000 barrels of oil equivalent per day (\"boepd\") (Jakarta Post, 2013).\n\nBased on volumetric studies from international petroleum consultancy DeGolyer & MacNaughton, the Lemang block holds an estimated 511 million barrels of oil and 467 billion cubic feet of gas (gross recoverable prospective resources).\n\nSugih holds a 49% participating interest in the Lemang block (non-operator) through its subsidiary Eastwin Global Investment Ltd., a natural resource focused investment company with specific focus on the Indonesian market.\n\nSince coming into Sugih's portfolio, the operator has made three discoveries at the Lemang block since beginning exploration in 2012:\n\nAggregate flow rates from the Selong-1, Akatara-1 and Akatara-2 wells stand at approximately 9,500 boepd. As a result of the successful exploration work program at the Lemang block, Sugih announced in February 2014 that the government mandated that the operator transition from its exploration program to the Plan of Development for commencement of commercial production.\n\nAdditionally, in April 2014, Sugih announced the results of an independent evaluation of the Lemang block by international petroleum advisory RISC Operations. The RISC evaluation estimates peak production from the Lemang block of 57,000 bopd and 101 mmscfd of natural gas (high-case scenario). Sugih is now working with the operator to develop the block for commercial production with first production targeted for late 2015 or 2016.\n\nThe production-sharing contract (\"PSC\") for the Lemang block remains valid until 2037.",
+        "highlights": [
+          "December 2012: Operator discovered 222 feet of gross pay in exploration drilling at the Selong-1 well, the first exploration well to be drilled at the block.",
+          "May 2013: Operator discovered 274 feet of gross pay at the Akatara-1 well, the second exploration well to be drilled at the block.",
+          "February 2014: Operator announced the third discovery at the block's Akatara-2 appraisal well; testing indicated flow rates of approximately 2,300 bopd and 5.4 mmscfd."
+        ],
+        "participation": [
+          {
+            "name": "PT Hexindo Gemilang Jaya",
+            "percentage": "51%*"
+          },
+          {
+            "name": "Eastwin Global Investment Limited",
+            "percentage": "49%"
+          }
+        ],
+        "note": "*Operator"
+      },
+      {
+        "id": "kalyani",
+        "name": "Kalyani Block",
+        "location": "Sumatra, Indonesia",
+        "description": "The Kalyani block is located in South Sumatra and Jambi provinces, Sumatra, Indonesia, one of the most favorable regions in Indonesia for oil and gas exploration. The current production sharing contract for the block was awarded on 19 December 2011. The Kalyani block comprises six areas totaling approximately 586 square kilometers.\n\nGas was encountered at the block in 1975 by the previous operator and participating interest holder of the block, Redco Indonesia Ltd. during exploration drilling of the Tempino-176 well, which reached the block's Talang Akar formation. Fractured gas reservoirs were encountered at depths of 2,535-2,590 meters and 2,660-2,735 meters respectively.\n\nOn 18 September 2012, Sugih acquired 51 percent share ownership of Eurorich Group Limited, giving the company participating interest rights and partial operating rights to the Kalyani block.\n\nIn August 2013, Sugih successfully completed a JOA with Indonesian energy producer PHE, a subsidiary of state-owned oil and gas company PT Pertamina (Persero) (\"Pertamina\"). The JOA resulted in Sugih farming out 15% of the Kalyani block, enabling the company to partner with an established national E&P company with a proven track record of successfully managing Indonesian assets.\n\nThe PSC for the Kalyani block remains valid until 2041.",
+        "highlights": [],
+        "participation": [
+          {
+            "name": "Eurorich Group Limited",
+            "percentage": "85%*"
+          },
+          {
+            "name": "PT Pertamina Hulu Energi Kalyani",
+            "percentage": "15%"
+          }
+        ],
+        "note": "*Operator"
+      },
+      {
+        "id": "selat-panjang",
+        "name": "Selat Panjang Block",
+        "location": "Sumatra, Indonesia",
+        "description": "The Selat Panjang block is Sugih's first producing asset, located in the eastern region of Riau province, Sumatra, Indonesia. The block covers of a total area of 1,311 km2 and consists of two major zones, Sihapas and Pematang. The Sihapas zone has been in production since 1994 with average total annual production of 99,962 barrels of oil.\n\nIn July 2013, Sugih obtained 55 percent participating interest and operating rights to the Selat Panjang block through the acquisition of 100% of total share capital in PT Petronusa Bumibakti and International Mineral Resources, Inc. Both companies hold a combined 55% participating interest in Petroselat, Ltd., the current operator of the Selat Panjang block. The remaining 45 percent of Petroselat Ltd. is held by PetroChina International Selat Panjang Ltd.\n\nIn January 2014, SKK Migas approved the POD for the Selat Panjang block with peak production targets of 4,400 bopd and 24 mmscfd of natural gas, or approximately 8,538 boepd, by 2018. The Selat Panjang block has current daily oil output of approximately 300 bopd, and is expected to produce approximately 5 mmscfd of gas starting in 2014.\n\nThe Selat Panjang block is estimated as holding gross reserves of 37.5 million stock tank barrels of oil and 118.4 billion standard cubic feet of gas. The company expects gross revenue from oil and gas production from the Selat Panjang block to reach approximately US$941 million.",
+        "highlights": [],
+        "participation": [
+          {
+            "name": "Petroselat Ltd",
+            "percentage": "100%*"
+          }
+        ],
+        "note": "*Operator"
+      }
+    ],
+    "cta": {
+      "title": "Interested in a partnership?",
+      "description": "Contact our investor relations team to discuss joint venture and partnership opportunities.",
+      "button": "GET IN TOUCH",
+      "buttonLink": "/#contact"
+    }
   },
   "strategy": {
     "visible": true,
@@ -141,51 +287,164 @@
         "name": "Andhika Anindyaguna (Bagoes)",
         "title": "President Director / CEO",
         "description": "Mr. Anindyaguna is the president director of Sugih Energy, responsible for the growth and development of the company.",
-        "image": "/uploads/placeholder.svg"
+        "image": ""
       },
       {
         "id": "b2",
         "name": "Fachmi Zarkasi",
         "title": "Corporate Secretary and Director of Corporate Affairs",
         "description": "Mr. Zarkasi is the director of corporate affairs and corporate secretary for Sugih Energy, joining the company as a board member in 2010.",
-        "image": "/uploads/placeholder.svg"
-      }
-    ],
-    "directors": [
-      {
-        "id": "b1",
-        "name": "Andhika Anindyaguna (Bagoes)",
-        "title": "President Director / CEO",
-        "description": "Mr. Anindyaguna is the president director of Sugih Energy, responsible for the growth and development of the company.",
-        "image": "/uploads/placeholder.svg"
-      }
-    ],
-    "commissioners": [
-      {
-        "id": "b5",
-        "name": "Erros Djarot",
-        "title": "President Commissioner",
-        "description": "Mr. Erros Djarot is the president commissioner of Sugih Energy.",
-        "image": "/uploads/placeholder.svg"
+        "image": ""
       }
     ]
+  },
+  "boardPage": {
+    "visible": true,
+    "hero": {
+      "label": "BOARD & GOVERNANCE",
+      "title1": "The people driving ",
+      "title2": "Indonesia's energy future.",
+      "subtitle": "Led by seasoned energy veterans, corporate leaders, and independent commissioners committed to world-class stewardship and operational excellence."
+    },
+    "directorsSection": {
+      "label": "BOARD OF DIRECTORS",
+      "title": "Directors"
+    },
+    "directors": [
+      {
+        "id": "d1",
+        "name": "Andhika Anindyaguna (Bagoes)",
+        "title": "President Director / CEO",
+        "description": "Mr. Anindyaguna is the president director of Sugih Energy, responsible for the growth and development of the company. His vision is for Sugih to be a leading Indonesian oil and gas exploration and production company growing alongside Indonesia.\n\nMr. Anindyaguna brings several years of energy sector experience to Sugih Energy. In 2005, he established PT Petross Energy, a company with specific focus in the marketing and distribution of downstream oil and gas to the Indonesian market. In June 2011, he joined PT Sugih Energy, being appointed president director just one year later.\n\nA young entrepreneur himself, Mr. Anindyaguna is actively involved in the Indonesian Young Entrepreneurs Association, being appointed Chairman for Jakarta Chapter in January 2011. Through his involvement in the organization he provides counsel to other Indonesian young entrepreneurs.\n\nMr. Anindyaguna holds a Bachelor's Degree in Business Administration from the American Intercontinental University, London, U.K.",
+        "image": ""
+      },
+      {
+        "id": "d2",
+        "name": "Fachmi Zarkasi",
+        "title": "Corporate Secretary and Director of Corporate Affairs",
+        "description": "Mr. Zarkasi is the director of corporate affairs and corporate secretary for Sugih Energy, joining the company as a board member in 2010.\n\nHe brings over 12 years of legal and commercial experience to the company, serving in both capacities. Prior to joining Sugih, he was a president director of PT PP Equinox, an Indonesian shipping company. Additionally, he has more than 12 years of legal experience, including representing a Malaysian national company in the downstream sector, as well as advising to multiple companies in Indonesia and overseas in various industries.",
+        "image": ""
+      },
+      {
+        "id": "d3",
+        "name": "Christopher Gani",
+        "title": "Director of Finance / CFO",
+        "description": "Mr. Gani is the finance director of Sugih Energy, joining the company in 2012. He is responsible for the financial management of the company and its assets.\n\nMr. Gani has notable experience in banking, investment and asset management, having worked in the Investment Banking Division at the Singapore offices of Nomura and Roots Capital. He has a specific focus on the mining, energy and technology sectors in Southeast Asia, specifically Indonesia.\n\nMr. Gani has a Bachelor of Science Degree from the University of Indiana at Bloomington, U.S., graduating summa cum laude in Finance.",
+        "image": ""
+      },
+      {
+        "id": "d4",
+        "name": "Dr. Chia Hsin (Charlie) Wu",
+        "title": "Director of Operations / COO",
+        "description": "Dr. Chia Hsin (Charlie) Wu is the Director of Operations for Sugih Energy, joining the company as a board member in 2013.\n\nDr. Wu brings over 35 years of upstream oil and gas experience to the company, having previously worked with ARCO (now BP), as well as several independent companies. In addition to North America, he has experience in evaluating and managing exploration and production assets in Asia, particularly in Indonesia.\n\nDr. Wu is also an active lecturer, giving lectures of E&P technology for 25 years. Dr. Wu received his Ph.D. in Geosciences from the University of Texas at Dallas.",
+        "image": ""
+      }
+    ],
+    "commissionersSection": {
+      "label": "BOARD OF COMMISSIONERS",
+      "title": "Commissioners"
+    },
+    "commissioners": [
+      {
+        "id": "cm1",
+        "name": "Erros Djarot",
+        "title": "President Commissioner",
+        "description": "Mr. Erros Djarot is the president commissioner of Sugih Energy.\n\nMr. Djarot has a long and established career in Indonesia. Among other ventures, as he is a founding member and current advisor to several major institutions in Indonesia, including the Commission for Missing Persons and Victims of Violence (KONTRAS), the Indonesia Corruption Watch (ICW), PT Indonesian Tower and PT Antareja Resources. Furthermore, he is an active member of the film and music industry in Indonesia.",
+        "image": ""
+      },
+      {
+        "id": "cm2",
+        "name": "Wally A. Saleh",
+        "title": "Commissioner",
+        "description": "Wally A. Saleh is the commissioner of Sugih Energy.\n\nMr. Saleh brings over 25 years of oil and gas industry experience to the company, having previously worked for numerous oil and gas companies operating in Indonesia. His past professional experience includes holding positions with Mobil Oil Indonesia Inc., Shell Indonesia, and Arun LNG.\n\nMr. Saleh served as vice president director of Shell Indonesia until his retirement in August 2011. He also served as chairman of board of commissioners of PT Offshoreworks Indonesia.\n\nMr. Saleh is a graduate from the Faculty of Informatics of Dortmund University, Germany. He also studied Economics for Engineers at Bochum University, Germany.",
+        "image": ""
+      },
+      {
+        "id": "cm3",
+        "name": "Zaenal Asikin",
+        "title": "Independent Commissioner",
+        "description": "Zaenal Asikin is the independent commissioner to Sugih Energy. His current duties include serving as head of the audit committee for Sugih Energy.\n\nHis previous experience includes serving as commissioner to PT Tulus Ajie Perkasa and PT Multi Alphabet Dinamika. He also served as the general chairman for Lampung and Head of DPD Bandar Lampung, for 3 years and 5 years respectively.\n\nMr. Asikin holds a Magister Management Degree from the University of Bandar Lampung, Indonesia.",
+        "image": ""
+      }
+    ],
+    "cta": {
+      "title": "Work with world-class leadership.",
+      "description": "Connect with us to explore partnership and investment opportunities.",
+      "button1": "CONTACT US",
+      "button1Link": "/#contact",
+      "button2": "READ FOREWORD",
+      "button2Link": "/foreword"
+    }
   },
   "foreword": {
     "visible": true,
     "text": "Dear all, Thank you for your continued support of Sugih Energy.\n\nAs an agile and ambitious company, we are dedicated to realizing the full potential of our asset portfolio in Sumatra. By partnering with experienced field operators and adhering strictly to best practices in geological evaluation and well engineering, we are positioning Sugih to generate sustainable returns for our shareholders and contribute decisively to Indonesia's domestic energy independence.",
     "profileName": "Andhika Anindyaguna",
     "profileTitle": "President Director",
-    "profileImage": "/uploads/placeholder.svg",
+    "profileImage": "",
     "button": "VIEW BROCHURE",
     "buttonLink": "/foreword",
     "footerTitle": "ANNUAL COMPANY PROFILE",
     "footerSubtitle": "Sugih Energy | Strategic Direction 2024–2028"
   },
+  "forewordPage": {
+    "visible": true,
+    "label": "PRESIDENT'S FOREWORD",
+    "title1": "Our goal is to make ",
+    "title2": "Sugih an energy producer.",
+    "text": "Dear all,\n\nThank you for your continued support of Sugih Energy. As a young, ambitious company, we are excited to share our story with you. Please take a moment to read through this brochure to learn more about our company and our vision for the future.\n\nOur company's goal is to make Sugih an energy producer for Indonesia through optimizing our portfolio of oil and gas assets located in Sumatra, a region with one of the highest success rates in the world for oil and gas exploration.\n\nWe believe our emerging portfolio of assets, combined with our passion and expertise, will help drive our company forward as we work towards our ultimate goal to provide energy to Indonesia.",
+    "profileName": "Andhika Anindyaguna",
+    "profileTitle": "President Director",
+    "profileImage": "",
+    "position": "President Director / CEO",
+    "company": "PT Sugih Energy Tbk (IDX: SUGI)",
+    "button1": "ABOUT US",
+    "button1Link": "/about",
+    "button2": "OUR ASSETS",
+    "button2Link": "/assets"
+  },
   "footer": {
     "visible": true,
+    "companyName": "PT SUGIH ENERGY TBK",
+    "ticker": "Indonesia Stock Exchange: SUGI",
     "description": "Pioneering disciplined upstream exploration and natural resource development across Sumatra's energy corridors. Building sustainable domestic capacity for Indonesia.",
     "headOffice": "Menara Kuningan, 22nd Floor\nJl. H.R. Rasuna Said Blok X-7 Kav. 5\nJakarta Selatan 12940, Indonesia",
     "contact": "Email: info@sugihenergy.com\nPhone: +62 21 526 8888\nFacsimile: +62 21 526 8889",
+    "links": [
+      {
+        "id": "fl1",
+        "label": "ABOUT US",
+        "href": "/about"
+      },
+      {
+        "id": "fl2",
+        "label": "ASSETS",
+        "href": "/assets"
+      },
+      {
+        "id": "fl3",
+        "label": "VISION",
+        "href": "/about#vision"
+      },
+      {
+        "id": "fl4",
+        "label": "GOVERNANCE",
+        "href": "/board"
+      },
+      {
+        "id": "fl5",
+        "label": "FOREWORD",
+        "href": "/foreword"
+      }
+    ],
+    "form": {
+      "title": "Institutional Investor Inquiries",
+      "description": "Submit your inquiry directly to our corporate communications and investor relations desk.",
+      "namePlaceholder": "e.g. Ir. Budi Santoso",
+      "emailPlaceholder": "budi.santoso@organization.com",
+      "messagePlaceholder": "Specify your request regarding Sumatra assets, financial reports, or governance...",
+      "button": "SEND MESSAGE"
+    },
     "copyright": "© 2024 PT Sugih Energy Tbk. All rights reserved. Registered with the Financial Services Authority (OJK)."
   }
 }

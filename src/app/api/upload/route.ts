@@ -59,3 +59,34 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, url: fileUrl });
   });
 }
+
+export async function GET(request: NextRequest) {
+  return apiHandler(request, async () => {
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    try {
+      await fs.access(uploadDir);
+    } catch {
+      return NextResponse.json({ files: [] });
+    }
+
+    const files = await fs.readdir(uploadDir);
+    const fileDetails = await Promise.all(
+      files.map(async (filename) => {
+        const ext = path.extname(filename).toLowerCase();
+        const isVideo = ext === '.mp4' || ext === '.webm';
+        const stat = await fs.stat(path.join(uploadDir, filename));
+        return {
+          name: filename,
+          url: `/uploads/${filename}`,
+          type: isVideo ? 'video' : 'image',
+          createdAt: stat.mtimeMs,
+        };
+      })
+    );
+
+    // Sort by newest first
+    fileDetails.sort((a, b) => b.createdAt - a.createdAt);
+
+    return NextResponse.json({ files: fileDetails });
+  });
+}
