@@ -1,4 +1,8 @@
 // @ts-check
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const ContentSecurityPolicy = `
   default-src 'self';
@@ -35,6 +39,16 @@ const nextConfig = {
 
   // Standalone output for Hostinger Node.js hosting
   output: 'standalone',
+
+  // Explicit webpack alias for @/ path — required when building with --webpack
+  // since tsconfig "moduleResolution: bundler" paths are not auto-picked up.
+  webpack(config) {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      '@': path.resolve(__dirname, 'src'),
+    };
+    return config;
+  },
 
   async headers() {
     return [
