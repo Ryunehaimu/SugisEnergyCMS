@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+// @ts-check
 
 const ContentSecurityPolicy = `
   default-src 'self';
@@ -28,7 +28,8 @@ const securityHeaders = [
   { key: 'X-XSS-Protection', value: '1; mode=block' },
 ];
 
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   // Keep native addons on the Node server (not Edge/middleware)
   serverExternalPackages: ['bcrypt', 'node-gyp-build', '@prisma/client', 'prisma'],
 
@@ -46,4 +47,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
