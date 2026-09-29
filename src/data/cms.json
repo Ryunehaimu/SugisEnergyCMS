@@ -403,6 +403,52 @@
     "button2": "OUR ASSETS",
     "button2Link": "/assets"
   },
+  "investorPage": {
+    "visible": true,
+    "hero": {
+      "label": "INVESTOR PORTAL",
+      "title1": "Shareholder ",
+      "title2": "announcements & RUPS.",
+      "subtitle": "Official invitations and announcements of the General Meeting of Shareholders (RUPS) and other material disclosures for shareholders of PT Sugih Energy Tbk (IDX: SUGI)."
+    },
+    "announcements": [
+      {
+        "id": "rups1",
+        "type": "UNDANGAN RUPS",
+        "title": "Invitation to the Annual General Meeting of Shareholders (RUPS Tahunan)",
+        "date": "2026-03-15",
+        "time": "09:00",
+        "location": "Menara Kuningan, 22nd Floor, Jakarta",
+        "description": "The Company invites shareholders of PT Sugih Energy Tbk to attend the Annual General Meeting of Shareholders. The meeting agenda, procedures, and required documents are available in the official invitation below.",
+        "documentUrl": "",
+        "documentLabel": "Download Invitation",
+        "meetingType": "offline",
+        "zoomLink": "",
+        "mapsLink": ""
+      },
+      {
+        "id": "rups2",
+        "type": "PENGUMUMAN RUPS",
+        "title": "Announcement of the General Meeting of Shareholders",
+        "date": "2026-03-15",
+        "time": "09:00",
+        "location": "Menara Kuningan, 22nd Floor, Jakarta",
+        "description": "Official announcement regarding the schedule, venue, and agenda of the General Meeting of Shareholders of PT Sugih Energy Tbk.",
+        "documentUrl": "",
+        "documentLabel": "Download Announcement",
+        "meetingType": "offline",
+        "zoomLink": "",
+        "mapsLink": ""
+      }
+    ],
+    "emptyText": "No announcements have been published yet. Please check back soon.",
+    "cta": {
+      "title": "Investor relations.",
+      "description": "For shareholder records, dividend inquiries, and meeting materials, contact our corporate secretary and investor relations desk.",
+      "button": "CONTACT INVESTOR RELATIONS",
+      "buttonLink": "/#contact"
+    }
+  },
   "footer": {
     "visible": true,
     "companyName": "PT SUGIH ENERGY TBK",
@@ -435,6 +481,11 @@
         "id": "fl5",
         "label": "FOREWORD",
         "href": "/foreword"
+      },
+      {
+        "id": "fl6",
+        "label": "INVESTOR PORTAL",
+        "href": "/investor"
       }
     ],
     "form": {

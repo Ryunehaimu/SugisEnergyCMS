@@ -239,6 +239,35 @@ const forewordPageSchema = z.object({
   button2Link: z.string().max(500).optional(),
 });
 
+// /investor page (RUPS & shareholder announcements)
+const investorAnnouncementSchema = z.object({
+  id: z.string(),
+  type: z.string().max(100),
+  title: z.string().max(300),
+  date: z.string().max(100),
+  time: z.string().max(100).optional(),
+  location: z.string().max(200).optional(),
+  description: z.string().max(5000),
+  documentUrl: z.string().max(500).optional(),
+  documentLabel: z.string().max(100).optional(),
+  meetingType: z.enum(['offline', 'online']).optional(),
+  zoomLink: z.string().max(500).optional(),
+  mapsLink: z.string().max(500).optional(),
+});
+
+const investorPageSchema = z.object({
+  visible: z.boolean().default(true).optional(),
+  hero: pageHeroSchema,
+  announcements: z.array(investorAnnouncementSchema),
+  emptyText: z.string().max(500).optional(),
+  cta: z.object({
+    title: z.string().max(300),
+    description: z.string().max(1000),
+    button: z.string().max(100).optional(),
+    buttonLink: z.string().max(500).optional(),
+  }),
+});
+
 // #contact (footer)
 const footerLinkSchema = z.object({
   id: z.string(),
@@ -278,6 +307,7 @@ export const cmsPayloadSchema = z.object({
   boardPage: boardPageSchema.optional(),
   foreword: forewordSchema.optional(),
   forewordPage: forewordPageSchema.optional(),
+  investorPage: investorPageSchema.optional(),
   footer: footerSchema.optional(),
 });
 
@@ -286,6 +316,7 @@ export const cmsPayloadSchema = z.object({
 // 🔒 SECURITY: Strict file upload validation
 export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
 export const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm'];
+export const ALLOWED_DOCUMENT_TYPES = ['application/pdf'];
 export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
 // ─── Login Schema ─────────────────────────────────────────────────────────────
