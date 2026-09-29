@@ -2,11 +2,11 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
-import { ALLOWED_IMAGE_TYPES, ALLOWED_VIDEO_TYPES, MAX_FILE_SIZE_BYTES } from '@/lib/validations';
+import { ALLOWED_IMAGE_TYPES, ALLOWED_VIDEO_TYPES, ALLOWED_DOCUMENT_TYPES, MAX_FILE_SIZE_BYTES } from '@/lib/validations';
 import { apiHandler } from '@/lib/api-handler';
 
-const ALLOWED_MIME_TYPES = new Set([...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES]);
-const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg', '.mp4', '.webm']);
+const ALLOWED_MIME_TYPES = new Set([...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES, ...ALLOWED_DOCUMENT_TYPES]);
+const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg', '.mp4', '.webm', '.pdf']);
 
 export async function POST(request: NextRequest) {
   return apiHandler(request, async () => {
@@ -73,12 +73,12 @@ export async function GET(request: NextRequest) {
     const fileDetails = await Promise.all(
       files.map(async (filename) => {
         const ext = path.extname(filename).toLowerCase();
-        const isVideo = ext === '.mp4' || ext === '.webm';
+        const type = ext === '.mp4' || ext === '.webm' ? 'video' : ext === '.pdf' ? 'document' : 'image';
         const stat = await fs.stat(path.join(uploadDir, filename));
         return {
           name: filename,
           url: `/uploads/${filename}`,
-          type: isVideo ? 'video' : 'image',
+          type,
           createdAt: stat.mtimeMs,
         };
       })

@@ -127,39 +127,39 @@ export default async function Home() {
               <div className="flex items-center justify-center lg:justify-end">
                 <div className="w-full max-w-lg bg-[#0B1117] rounded-3xl overflow-hidden shadow-2xl text-white relative">
                   <div className="absolute top-0 right-10 w-2 h-6 bg-[#FFD700]"></div>
-                  <div className="p-10 pt-12">
-                    <div className="flex items-center justify-between mb-16 text-[10px] font-bold tracking-widest text-gray-500">
+                  <div className="p-6 md:p-10 pt-8 md:pt-12">
+                    <div className="flex items-center justify-between mb-12 md:mb-16 text-[9px] md:text-[10px] font-bold tracking-widest text-gray-500">
                       <div className="flex items-center gap-2">
                         <div className="w-1.5 h-1.5 rounded-full bg-[#FFB800]"></div>
-                        <span>SERIES: RIG-ID // SUMATRA</span>
+                        <span className="text-[8px] md:text-[10px]">SERIES: RIG-ID // SUMATRA</span>
                       </div>
-                      <div className="border border-gray-600 px-2 py-1 rounded-sm text-[8px]">
+                      <div className="border border-gray-600 px-2 py-1 rounded-sm text-[7px] md:text-[8px]">
                         ISO-14001 COMPLIANT
                       </div>
                     </div>
                     
-                    <div className="flex items-center justify-center gap-6 mb-24">
-                      <div className="w-16 h-16 rounded-2xl bg-transparent border-2 border-[#FF6B00] flex items-center justify-center relative shrink-0">
-                         <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B00" strokeWidth="2" className="w-8 h-8"><path d="M12 2l10 18H2L12 2z" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    <div className="flex items-center justify-center gap-4 md:gap-6 mb-16 md:mb-24">
+                      <div className="w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-transparent border-2 border-[#FF6B00] flex items-center justify-center relative shrink-0">
+                         <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B00" strokeWidth="2" className="w-6 h-6 md:w-8 md:h-8"><path d="M12 2l10 18H2L12 2z" strokeLinecap="round" strokeLinejoin="round"/></svg>
                       </div>
                       <div>
-                        <h3 className="text-3xl font-bold tracking-tight mb-1">SUGIH ENERGY</h3>
-                        <p className="text-gray-500 text-[9px] tracking-[0.25em]">EXPLORATION & PRODUCTION DIVISION</p>
+                        <h3 className="text-2xl md:text-3xl font-bold tracking-tight mb-1">SUGIH ENERGY</h3>
+                        <p className="text-gray-500 text-[7px] md:text-[9px] tracking-[0.2em] md:tracking-[0.25em]">EXPLORATION & PRODUCTION DIVISION</p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 border-t border-white/10 pt-8 pb-4">
+                    <div className="grid grid-cols-3 gap-2 md:gap-4 border-t border-white/10 pt-6 md:pt-8 pb-4">
                       <div>
-                        <p className="text-gray-600 text-[7px] tracking-[0.2em] mb-2 uppercase">Region</p>
-                        <p className="font-bold text-[10px] uppercase">CENTRAL SUMATRA</p>
+                        <p className="text-gray-600 text-[6px] md:text-[7px] tracking-[0.15em] md:tracking-[0.2em] mb-1 md:mb-2 uppercase">Region</p>
+                        <p className="font-bold text-[8px] md:text-[10px] uppercase">CENTRAL SUMATRA</p>
                       </div>
                       <div>
-                        <p className="text-gray-600 text-[7px] tracking-[0.2em] mb-2 uppercase">Sector</p>
-                        <p className="font-bold text-[10px] uppercase">UPSTREAM E&P</p>
+                        <p className="text-gray-600 text-[6px] md:text-[7px] tracking-[0.15em] md:tracking-[0.2em] mb-1 md:mb-2 uppercase">Sector</p>
+                        <p className="font-bold text-[8px] md:text-[10px] uppercase">UPSTREAM E&P</p>
                       </div>
                       <div>
-                        <p className="text-gray-600 text-[7px] tracking-[0.2em] mb-2 uppercase">Equity Ticker</p>
-                        <p className="font-bold text-[10px] uppercase text-[#FF6B00]">IDX : SUGI</p>
+                        <p className="text-gray-600 text-[6px] md:text-[7px] tracking-[0.15em] md:tracking-[0.2em] mb-1 md:mb-2 uppercase">Equity Ticker</p>
+                        <p className="font-bold text-[8px] md:text-[10px] uppercase text-[#FF6B00]">IDX : SUGI</p>
                       </div>
                     </div>
                   </div>
@@ -172,10 +172,10 @@ export default async function Home() {
 
       {/* ─── Exploration ─── */}
       {cms.exploration?.visible !== false && (
-        <section id="exploration" className="py-24 bg-white text-gray-900 border-t border-gray-100">
-          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-            <div className="grid lg:grid-cols-2 gap-16 items-start">
-              <div className="order-2 lg:order-1 relative rounded-3xl overflow-hidden shadow-2xl h-full min-h-[600px] bg-gray-100">
+        <section id="exploration" className="py-16 md:py-24 bg-white text-gray-900 border-t border-gray-100">
+          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6">
+            <div className="grid lg:grid-cols-2 gap-8 md:gap-16 items-start">
+              <div className="order-2 lg:order-1 relative rounded-3xl overflow-hidden shadow-2xl h-full min-h-[400px] md:min-h-[600px] bg-gray-100">
                 <div className="absolute inset-0">
                    <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
                      <svg viewBox="0 0 400 300" className="w-full h-full opacity-10">
@@ -186,41 +186,41 @@ export default async function Home() {
                      </svg>
                    </div>
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                  <span className="bg-[#FF6B00] text-white text-[9px] font-bold tracking-widest px-3 py-1.5 rounded-sm inline-block mb-4 uppercase">ACTIVE BASIN</span>
-                  <h3 className="text-white font-bold text-2xl mb-2 tracking-tight">Sumatra Drilling Concessions</h3>
-                  <p className="text-gray-200 text-sm max-w-sm leading-relaxed">Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.</p>
+                <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+                  <span className="bg-[#FF6B00] text-white text-[8px] md:text-[9px] font-bold tracking-widest px-2 md:px-3 py-1 md:py-1.5 rounded-sm inline-block mb-2 md:mb-4 uppercase">ACTIVE BASIN</span>
+                  <h3 className="text-white font-bold text-lg md:text-2xl mb-1 md:mb-2 tracking-tight">Sumatra Drilling Concessions</h3>
+                  <p className="text-gray-200 text-xs md:text-sm max-w-sm leading-relaxed">Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.</p>
                 </div>
               </div>
 
               <div className="order-1 lg:order-2">
-                <span className="text-[#FF6B00] font-bold text-[10px] tracking-widest uppercase mb-4 block">EXPLORATION & PRODUCTION</span>
-                <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
+                <span className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] tracking-widest uppercase mb-4 block">EXPLORATION & PRODUCTION</span>
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">
                   {cms.exploration.title}
                 </h2>
-                <p className="text-gray-600 leading-relaxed mb-8">
+                <p className="text-gray-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
                   {cms.exploration.description}
                 </p>
                 {cms.exploration.button && (
-                  <Link href={cms.exploration.buttonLink || '/assets'} className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-8 py-3.5 rounded-full font-bold tracking-wider text-xs transition-all mb-10">
+                  <Link href={cms.exploration.buttonLink || '/assets'} className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-6 md:px-8 py-3 md:py-3.5 rounded-full font-bold tracking-wider text-xs transition-all mb-6 md:mb-10">
                     {cms.exploration.button}
                   </Link>
                 )}
 
-                <div className="space-y-6">
+                <div className="space-y-4 md:space-y-6">
                   {(cms.exploration.blocks || []).map((block: any) => (
-                    <div key={block.id} className="bg-white border border-gray-100 rounded-xl p-6 hover:shadow-lg transition-shadow hover:border-[#FF6B00]/30">
-                      <div className="flex items-start gap-5">
-                        <span className="text-[#FF6B00] font-black text-3xl shrink-0 leading-none">{block.number}</span>
-                        <div className="flex-1">
-                          <div className="flex justify-between items-start mb-3 gap-2">
-                            <h4 className="font-bold text-gray-900 text-lg">{block.name}</h4>
-                            <span className="bg-[#E8F5E9] text-[#2E7D32] text-[8px] font-bold tracking-widest px-2.5 py-1 rounded-sm uppercase whitespace-nowrap">{block.status}</span>
+                    <div key={block.id} className="bg-white border border-gray-100 rounded-xl p-4 md:p-6 hover:shadow-lg transition-shadow hover:border-[#FF6B00]/30">
+                      <div className="flex items-start gap-3 md:gap-5">
+                        <span className="text-[#FF6B00] font-black text-2xl md:text-3xl shrink-0 leading-none">{block.number}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-col sm:flex-row justify-between items-start mb-2 md:mb-3 gap-2">
+                            <h4 className="font-bold text-gray-900 text-base md:text-lg">{block.name}</h4>
+                            <span className="bg-[#E8F5E9] text-[#2E7D32] text-[7px] md:text-[8px] font-bold tracking-widest px-2 md:px-2.5 py-1 rounded-sm uppercase whitespace-nowrap">{block.status}</span>
                           </div>
-                          <p className="text-gray-500 text-[13px] leading-relaxed mb-4">
+                          <p className="text-gray-500 text-xs md:text-[13px] leading-relaxed mb-3 md:mb-4">
                             {block.description}
                           </p>
-                          <div className="flex flex-wrap items-center gap-2 text-[8px] font-bold text-gray-400 tracking-widest uppercase">
+                          <div className="flex flex-wrap items-center gap-1 md:gap-2 text-[7px] md:text-[8px] font-bold text-gray-400 tracking-widest uppercase">
                             <span>{block.details?.split('|')[0]?.trim()}</span>
                             {block.details?.split('|').length > 1 && (
                               <>
@@ -242,43 +242,43 @@ export default async function Home() {
 
       {/* ─── Strategy / Vision & History ─── */}
       {cms.strategy?.visible !== false && (
-        <section id="strategy" className="py-24 bg-[#0B1117] text-white relative border-t border-white/5">
-          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-            <div className="grid lg:grid-cols-5 gap-10 lg:gap-16">
+        <section id="strategy" className="py-16 md:py-24 bg-[#0B1117] text-white relative border-t border-white/5">
+          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6">
+            <div className="grid lg:grid-cols-5 gap-8 md:gap-10 lg:gap-16">
               <div className="lg:col-span-2">
-                <span className="text-[#FF6B00] font-bold text-[10px] tracking-widest uppercase mb-4 block">LONG-TERM STRATEGY</span>
-                <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">{cms.strategy.title}</h2>
-                <p className="text-gray-400 leading-relaxed mb-8">
+                <span className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] tracking-widest uppercase mb-4 block">LONG-TERM STRATEGY</span>
+                <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">{cms.strategy.title}</h2>
+                <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
                   {cms.strategy.description}
                 </p>
-                <ul className="space-y-4 mb-10">
+                <ul className="space-y-3 md:space-y-4 mb-6 md:mb-10">
                   {(cms.strategy.list || []).map((item: string, i: number) => (
                     <li key={i} className="flex items-start gap-3">
-                      <div className="w-5 h-5 rounded-full bg-[#FF6B00]/20 flex items-center justify-center shrink-0 mt-0.5">
-                         <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B00" strokeWidth="3" className="w-3 h-3"><path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                      <div className="w-4 h-4 md:w-5 md:h-5 rounded-full bg-[#FF6B00]/20 flex items-center justify-center shrink-0 mt-0.5">
+                         <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B00" strokeWidth="3" className="w-2.5 h-2.5 md:w-3 md:h-3"><path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round"/></svg>
                       </div>
-                      <span className="text-gray-400 text-sm leading-relaxed">{item}</span>
+                      <span className="text-gray-400 text-xs md:text-sm leading-relaxed">{item}</span>
                     </li>
                   ))}
                 </ul>
                 {cms.strategy.button && (
-                  <Link href={cms.strategy.buttonLink || '/about'} className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-8 py-3.5 rounded-full font-bold tracking-wider text-xs transition-all">
+                  <Link href={cms.strategy.buttonLink || '/about'} className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-6 md:px-8 py-3 md:py-3.5 rounded-full font-bold tracking-wider text-xs transition-all">
                     {cms.strategy.button}
                   </Link>
                 )}
               </div>
 
               <div className="lg:col-span-3 min-w-0">
-                <div className="flex gap-6 h-full overflow-x-auto pb-6 snap-x snap-mandatory custom-scrollbar">
+                <div className="flex gap-4 md:gap-6 h-full overflow-x-auto pb-4 md:pb-6 snap-x snap-mandatory custom-scrollbar">
                   {(cms.strategy.milestones || []).map((m: any, i: number) => (
-                    <div key={m.id} className="w-[85vw] sm:w-[calc(50%-12px)] flex-none snap-start bg-[#111822] rounded-2xl p-8 flex flex-col justify-between border border-white/5 shadow-2xl h-full min-h-[300px]">
+                    <div key={m.id} className="w-[85vw] sm:w-[calc(50%-12px)] md:w-[calc(50%-12px)] flex-none snap-start bg-[#111822] rounded-2xl p-4 md:p-8 flex flex-col justify-between border border-white/5 shadow-2xl h-full min-h-[250px] md:min-h-[300px]">
                       <div>
-                        <p className="text-[#FF6B00] font-black text-5xl mb-4">{m.year}</p>
-                        <p className="text-gray-400 text-[10px] font-bold tracking-widest mb-4 uppercase">{m.subtitle}</p>
-                        <h4 className="text-white font-bold text-xl mb-4 tracking-tight">{m.title}</h4>
-                        <p className="text-gray-400 text-[13px] leading-relaxed mb-8">{m.description}</p>
+                        <p className="text-[#FF6B00] font-black text-3xl md:text-5xl mb-2 md:mb-4">{m.year}</p>
+                        <p className="text-gray-400 text-[9px] md:text-[10px] font-bold tracking-widest mb-2 md:mb-4 uppercase">{m.subtitle}</p>
+                        <h4 className="text-white font-bold text-lg md:text-xl mb-2 md:mb-4 tracking-tight">{m.title}</h4>
+                        <p className="text-gray-400 text-xs md:text-[13px] leading-relaxed mb-4 md:mb-8">{m.description}</p>
                       </div>
-                      <div className="text-gray-600 text-[9px] font-bold tracking-widest uppercase mt-auto">
+                      <div className="text-gray-600 text-[8px] md:text-[9px] font-bold tracking-widest uppercase mt-auto">
                         MILESTONE 0{i + 1} // {m.subtitle}
                       </div>
                     </div>
@@ -292,23 +292,23 @@ export default async function Home() {
 
       {/* ─── Board ─── */}
       {cms.board?.visible !== false && (
-        <section id="board" className="py-24 bg-white text-gray-900 border-t border-gray-100">
-          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-            <div className="max-w-2xl mb-16">
-              <span className="text-[#FF6B00] font-bold text-[10px] tracking-widest uppercase mb-4 block">BOARD OF DIRECTORS & COMMISSIONERS</span>
-              <h2 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">{cms.board.title}</h2>
-              <p className="text-gray-600 leading-relaxed">{cms.board.description}</p>
+        <section id="board" className="py-16 md:py-24 bg-white text-gray-900 border-t border-gray-100">
+          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6">
+            <div className="max-w-2xl mb-8 md:mb-16">
+              <span className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] tracking-widest uppercase mb-4 block">BOARD OF DIRECTORS & COMMISSIONERS</span>
+              <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">{cms.board.title}</h2>
+              <p className="text-gray-600 text-sm md:text-base leading-relaxed">{cms.board.description}</p>
             </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {(cms.board.members || []).map((member: any) => (
-                <div key={member.name} className="bg-[#F8F9FA] border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all group">
-                  <div className="w-full aspect-square rounded-xl bg-[#E9ECEF] mb-5 overflow-hidden">
+                <div key={member.name} className="bg-[#F8F9FA] border border-gray-100 rounded-2xl p-4 md:p-5 shadow-sm hover:shadow-md transition-all group">
+                  <div className="w-full aspect-square rounded-xl bg-[#E9ECEF] mb-4 md:mb-5 overflow-hidden">
                      {member.image && <img src={member.image} alt={member.name} className="w-full h-full object-cover" />}
                   </div>
-                  <h4 className="font-bold text-gray-900 mb-1 text-[15px]">{member.name}</h4>
-                  <p className="text-[#FF6B00] font-bold text-[10px] uppercase mb-3 tracking-wider">{member.title}</p>
-                  <p className="text-gray-500 text-[12px] leading-relaxed line-clamp-3">{member.description.split('\n\n')[0]}</p>
+                  <h4 className="font-bold text-gray-900 mb-1 text-sm md:text-[15px]">{member.name}</h4>
+                  <p className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] uppercase mb-2 md:mb-3 tracking-wider">{member.title}</p>
+                  <p className="text-gray-500 text-[11px] md:text-[12px] leading-relaxed line-clamp-3">{member.description.split('\n\n')[0]}</p>
                 </div>
               ))}
             </div>
