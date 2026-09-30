@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
 import SiteChrome from "@/components/SiteChrome";
+import Tracker from "@/components/Tracker";
 import { getCmsData } from "@/lib/cms";
 
 const inter = Inter({
@@ -10,7 +11,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await getCmsData();
+  const favicon = cms?.site?.favicon;
+
+  return {
   title: "Sugih Energy - Energy for Indonesia",
   description: "Pioneering responsible oil and natural gas resource exploration across prime Sumatra basins.",
   keywords: [
@@ -58,7 +63,9 @@ export const metadata: Metadata = {
     description: "Pioneering responsible oil and natural gas resource exploration across prime Sumatra basins.",
     images: ["/og-image.jpg"],
   },
-};
+  icons: favicon ? { icon: favicon } : undefined,
+  };
+}
 
 // CMS content lives in the database — always render at request time so
 // admin changes are visible immediately.
@@ -78,6 +85,7 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#0B1117] text-foreground">
         <Providers>
+          <Tracker />
           <SiteChrome cms={cms}>
             {children}
           </SiteChrome>

@@ -295,7 +295,15 @@ const footerSchema = z.object({
 });
 
 // 🔒 SECURITY: Full payload schema for the CMS POST endpoint
+const siteSchema = z.object({
+  visible: z.boolean().default(true).optional(),
+  logoText: z.string().max(100),
+  logoImage: z.string().max(500).optional(),
+  favicon: z.string().max(500).optional(),
+});
+
 export const cmsPayloadSchema = z.object({
+  site: siteSchema.optional(),
   hero: heroSchema.optional(),
   mission: missionSchema.optional(),
   about: aboutSchema.optional(),

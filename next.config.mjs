@@ -12,12 +12,12 @@ const ContentSecurityPolicy = `
   img-src 'self' data: blob: /uploads/;
   media-src 'self' /uploads/;
   connect-src 'self';
-  frame-ancestors 'none';
+  frame-ancestors 'self';
 `.replace(/\n/g, ' ').trim();
 
 const securityHeaders = [
-  // 🔒 SECURITY: Prevent clickjacking
-  { key: 'X-Frame-Options', value: 'DENY' },
+  // 🔒 SECURITY: Prevent clickjacking (SAMEORIGIN allows the admin live-preview iframe)
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   // 🔒 SECURITY: Prevent MIME type sniffing
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   // 🔒 SECURITY: Enable HSTS (1 year, include subdomains)
@@ -39,6 +39,10 @@ const nextConfig = {
 
   // Standalone output for Hostinger Node.js hosting
   output: 'standalone',
+
+  // Turbopack (next dev) reads tsconfig "paths" automatically — empty config
+  // silences the "webpack config with no turbopack config" error.
+  turbopack: {},
 
   // Explicit webpack alias for @/ path — required when building with --webpack
   // since tsconfig "moduleResolution: bundler" paths are not auto-picked up.

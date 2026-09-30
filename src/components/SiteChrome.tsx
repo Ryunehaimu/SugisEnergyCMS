@@ -16,7 +16,7 @@ export default function SiteChrome({
 
   return (
     <>
-      {!isAdmin && <Navbar />}
+      {!isAdmin && <Navbar cms={cms} />}
       {children}
       {!isAdmin && <Footer cms={cms} />}
     </>

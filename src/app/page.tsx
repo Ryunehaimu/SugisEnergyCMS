@@ -29,32 +29,33 @@ export default async function Home() {
 
       {/* ─── Hero ─── */}
       {cms.hero?.visible !== false && (
-        <section className="relative min-h-screen flex items-end pb-32 justify-center overflow-hidden">
+        <section className="relative min-h-0 md:min-h-screen flex items-center md:items-end pb-14 pt-28 md:pt-0 md:pb-32 justify-center overflow-hidden">
           <div className="absolute inset-0 z-0">
-            <video autoPlay loop muted playsInline className="w-full h-full object-cover opacity-50 scale-105" src={cms.hero.video} />
+            {/* Zoomed on mobile so the subject fills the portrait frame; subtle on desktop. */}
+            <video autoPlay loop muted playsInline className="w-full h-full object-cover object-top md:object-center opacity-50 scale-[2.4] sm:scale-[1.7] md:scale-105 origin-top md:origin-center" src={cms.hero.video} />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0B1117] via-[#0B1117]/40 to-transparent" />
           </div>
-          <div className="relative z-10 max-w-[90%] xl:max-w-[88%] mx-auto px-6 w-full">
+          <div className="relative z-10 max-w-[90%] xl:max-w-[88%] mx-auto px-5 md:px-6 w-full">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 border border-[#FF6B00]/40 bg-black/20 backdrop-blur-md px-4 py-2 rounded-full mb-8">
+              <div className="inline-flex items-center gap-2 border border-[#FF6B00]/40 bg-black/20 backdrop-blur-md px-3.5 py-1.5 md:px-4 md:py-2 rounded-full mb-5 md:mb-8">
                 <div className="w-2 h-2 rounded-full bg-[#FF6B00]" />
-                <span className="text-[#FF6B00] text-xs font-bold tracking-widest uppercase">SUGIH ENERGY</span>
+                <span className="text-[#FF6B00] text-[10px] md:text-xs font-bold tracking-widest uppercase">SUGIH ENERGY</span>
               </div>
-              <h1 className="text-6xl md:text-8xl font-black mb-6 tracking-tighter leading-[0.9]">
+              <h1 className="text-4xl sm:text-5xl md:text-8xl font-black mb-4 md:mb-6 tracking-tighter leading-[0.95] md:leading-[0.9]">
                 <span className="block text-white">{cms.hero.title1}</span>
                 <span className="block text-white">{cms.hero.title2}</span>
               </h1>
-              <p className="text-base md:text-lg text-gray-300 mb-10 max-w-xl leading-relaxed">
+              <p className="text-sm sm:text-base md:text-lg text-gray-300 mb-7 md:mb-10 max-w-xl leading-relaxed">
                 {cms.hero.subtitle}
               </p>
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
                 {cms.hero.button1 && (
-                  <Link href={cms.hero.button1Link || '/about'} className="bg-[#FF6B00] hover:bg-[#e66000] text-white px-7 py-3 rounded-full font-bold tracking-wider text-sm transition-all shadow-lg shadow-[#FF6B00]/25">
+                  <Link href={cms.hero.button1Link || '/about'} className="bg-[#FF6B00] hover:bg-[#e66000] text-white px-7 py-3 rounded-full font-bold tracking-wider text-sm transition-all shadow-lg shadow-[#FF6B00]/25 text-center">
                     {cms.hero.button1}
                   </Link>
                 )}
                 {cms.hero.button2 && (
-                  <Link href={cms.hero.button2Link || '/foreword'} className="bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/10 px-7 py-3 rounded-full font-bold tracking-wider text-sm transition-all">
+                  <Link href={cms.hero.button2Link || '/foreword'} className="bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/10 px-7 py-3 rounded-full font-bold tracking-wider text-sm transition-all text-center">
                     {cms.hero.button2}
                   </Link>
                 )}
@@ -318,12 +319,12 @@ export default async function Home() {
 
       {/* ─── Foreword ─── */}
       {cms.foreword?.visible !== false && (
-        <section id="foreword" className="py-24 bg-[#FAF9F6] border-t border-gray-100 text-gray-900">
-          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-6">
-            <div className="bg-white rounded-[2rem] p-10 lg:p-16 shadow-lg shadow-gray-200/50 border border-gray-100 flex flex-col lg:flex-row gap-12 lg:gap-20">
+        <section id="foreword" className="py-14 md:py-24 bg-[#FAF9F6] border-t border-gray-100 text-gray-900">
+          <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-5 md:px-6">
+            <div className="bg-white rounded-[2rem] p-6 sm:p-8 lg:p-16 shadow-lg shadow-gray-200/50 border border-gray-100 flex flex-col lg:flex-row gap-8 md:gap-12 lg:gap-20">
               
-              <div className="shrink-0">
-                <div className="w-full max-w-[280px] aspect-[4/5] rounded-2xl bg-[#111822] relative overflow-hidden flex items-end">
+              <div className="shrink-0 flex justify-center lg:justify-start">
+                <div className="w-full max-w-[220px] sm:max-w-[280px] aspect-[4/5] rounded-2xl bg-[#111822] relative overflow-hidden flex items-end">
                    {cms.foreword.profileImage && (
                      <img src={cms.foreword.profileImage} alt={cms.foreword.profileName} className="absolute inset-0 w-full h-full object-cover opacity-80" />
                    )}
@@ -336,21 +337,21 @@ export default async function Home() {
 
               <div className="flex-1 flex flex-col justify-between py-4">
                 <div>
-                  <div className="text-[#FF6B00] mb-8">
+                  <div className="text-[#FF6B00] mb-5 md:mb-8">
                      <svg width="40" height="30" viewBox="0 0 40 30" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                         <path d="M11.6667 30C5.22335 30 0 24.7766 0 18.3333C0 12.3937 4.43799 7.4912 10.1873 6.78659L11.6667 0L17.5 1.66667L15.3409 11.5178C16.7323 13.0645 17.5 15.1124 17.5 18.3333C17.5 24.7766 12.2766 30 5.83333 30H11.6667ZM34.1667 30C27.7234 30 22.5 24.7766 22.5 18.3333C22.5 12.3937 26.938 7.4912 32.6873 6.78659L34.1667 0L40 1.66667L37.8409 11.5178C39.2323 13.0645 40 15.1124 40 18.3333C40 24.7766 34.7766 30 28.3333 30H34.1667Z"/>
                      </svg>
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-8 tracking-tight max-w-2xl leading-tight whitespace-pre-wrap">{cms.foreword.text}</h2>
+                  <h2 className="text-xl sm:text-2xl md:text-4xl font-bold mb-6 md:mb-8 tracking-tight max-w-2xl leading-snug md:leading-tight whitespace-pre-wrap">{cms.foreword.text}</h2>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-t border-gray-100 mt-12 pt-8 gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-t border-gray-100 mt-8 pt-6 md:mt-12 md:pt-8 gap-5 md:gap-6">
                    <div>
                       <p className="text-[#FF6B00] text-[10px] font-bold tracking-widest uppercase mb-1.5">{cms.foreword.footerTitle}</p>
                       <p className="font-bold text-gray-900 text-sm">{cms.foreword.footerSubtitle}</p>
                    </div>
                    {cms.foreword.button && (
-                     <Link href={cms.foreword.buttonLink || '/foreword'} className="inline-flex items-center justify-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-8 py-3.5 rounded-full font-bold tracking-wider text-xs transition-all shrink-0">
+                     <Link href={cms.foreword.buttonLink || '/foreword'} className="inline-flex items-center justify-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-8 py-3.5 rounded-full font-bold tracking-wider text-xs transition-all shrink-0 w-full sm:w-auto">
                        {cms.foreword.button}
                      </Link>
                    )}

@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 
-export default function Navbar() {
+export default function Navbar({ cms }: { cms?: any }) {
+  const site = cms?.site;
+  const logoText = site?.logoText || 'SUGIH ENERGY';
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -41,10 +43,14 @@ export default function Navbar() {
       <nav className={`fixed w-full z-[60] transition-all duration-300 ${scrolled ? 'bg-[#0B1117] shadow-lg py-2 md:py-3 border-b border-white/5' : 'bg-gradient-to-b from-black/80 via-black/40 to-transparent py-3 md:py-4 sm:py-6'}`}>
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-3 md:px-4 sm:px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2" onClick={closeMobileMenu}>
-            <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-primary flex items-center justify-center">
-              <span className="text-white font-bold text-[10px] md:text-sm">S</span>
-            </div>
-            <span className="font-bold text-lg md:text-xl tracking-tight text-white">SUGIH<span className="text-gray-400 font-normal"> ENERGY</span></span>
+            {site?.logoImage ? (
+              <img src={site.logoImage} alt={logoText} className="h-6 md:h-8 w-auto object-contain" />
+            ) : (
+              <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-primary flex items-center justify-center">
+                <span className="text-white font-bold text-[10px] md:text-sm">{logoText[0] || 'S'}</span>
+              </div>
+            )}
+            <span className="font-bold text-lg md:text-xl tracking-tight text-white">{logoText}</span>
           </Link>
           
           <div className="hidden md:flex items-center gap-4 md:gap-8 text-xs md:text-sm font-medium text-gray-300">

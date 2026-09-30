@@ -38,9 +38,92 @@ export default async function InvestorPage() {
       {/* Announcements List */}
       <section className="py-12 md:py-16 bg-white/[0.02] border-y border-white/5">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6">
-          {page.announcements && page.announcements.length > 0 ? (
-            <div className="space-y-4 md:space-y-6">
-              {page.announcements.map((announcement: { id: string; type: string; title: string; date: string; time?: string; location?: string; description: string; documentUrl?: string; documentLabel?: string; meetingType?: string; zoomLink?: string; mapsLink?: string }) => (
+          {(() => {
+            const anns: any[] = page.announcements || [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const upcoming = anns
+              .filter((a) => a.date && !isNaN(Date.parse(a.date)) && new Date(a.date) >= today)
+              .sort((a, b) => +new Date(a.date) - +new Date(b.date));
+            const featured = upcoming[0] || null;
+            const rest = featured ? anns.filter((a) => a.id !== featured.id) : anns;
+
+            return (
+              <>
+                {/* Featured nearest event — invitation letter style */}
+                {featured && (
+                  <div className="relative mb-10 md:mb-16 mt-4">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 bg-primary text-white text-[10px] md:text-xs font-bold uppercase tracking-[0.25em] px-5 py-1.5 rounded-full shadow-lg shadow-primary/40 whitespace-nowrap">
+                      Upcoming Event
+                    </div>
+                    <div className="bg-[#FAF7F0] text-gray-900 rounded-3xl border border-[#E8E0D0] shadow-2xl shadow-black/40 p-3 md:p-5">
+                      <div className="border border-[#D9CFBB] rounded-2xl px-6 py-10 md:px-14 md:py-14 text-center">
+                        <p className="text-[#8B7355] text-[10px] md:text-xs font-bold uppercase tracking-[0.35em] mb-4 md:mb-6">
+                          {featured.type}
+                        </p>
+                        <h3 className="text-xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-tight max-w-2xl mx-auto mb-6 md:mb-8">
+                          {featured.title}
+                        </h3>
+
+                        <div className="flex items-center justify-center gap-3 md:gap-4 mb-6 md:mb-8">
+                          <span className="h-px w-12 md:w-20 bg-[#D9CFBB]" />
+                          <svg className="w-4 h-4 md:w-5 md:h-5 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" /></svg>
+                          <span className="h-px w-12 md:w-20 bg-[#D9CFBB]" />
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mb-6 md:mb-8 text-sm md:text-base font-medium text-gray-700">
+                          <span className="flex items-center gap-2">
+                            <svg className="w-4 h-4 md:w-5 md:h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            {featured.date}
+                          </span>
+                          {featured.time && (
+                            <span className="flex items-center gap-2">
+                              <svg className="w-4 h-4 md:w-5 md:h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                              {featured.time}
+                            </span>
+                          )}
+                          {featured.location && (
+                            <span className="flex items-center gap-2">
+                              <svg className="w-4 h-4 md:w-5 md:h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                              {featured.location}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-gray-600 leading-relaxed max-w-xl mx-auto mb-8 md:mb-10 text-sm md:text-base">
+                          {featured.description}
+                        </p>
+
+                        <div className="flex flex-wrap items-center justify-center gap-3">
+                          {featured.documentUrl && (
+                            <a
+                              href={featured.documentUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-6 md:px-8 py-3 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-primary/25"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                              {featured.documentLabel || 'Download Document'}
+                            </a>
+                          )}
+                          {featured.meetingType === 'online' && featured.zoomLink && (
+                            <a href={featured.zoomLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-6 md:px-8 py-3 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-blue-500/25">
+                              Join Zoom
+                            </a>
+                          )}
+                          {featured.meetingType === 'offline' && featured.mapsLink && (
+                            <a href={featured.mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 md:px-8 py-3 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-green-500/25">
+                              View Location
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-4 md:space-y-6">
+                  {rest.map((announcement: { id: string; type: string; title: string; date: string; time?: string; location?: string; description: string; documentUrl?: string; documentLabel?: string; meetingType?: string; zoomLink?: string; mapsLink?: string }) => (
                 <div key={announcement.id} className="bg-white/[0.03] border border-white/5 rounded-2xl p-4 md:p-6 lg:p-8 hover:border-primary/30 transition-all">
                   <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
                     <div className="shrink-0">
@@ -123,9 +206,12 @@ export default async function InvestorPage() {
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
+                  ))}
+                </div>
+              </>
+            );
+          })()}
+          {(!page.announcements || page.announcements.length === 0) && (
             <div className="text-center py-12 md:py-16">
               <p className="text-gray-400 text-sm md:text-lg">{page.emptyText || 'No announcements have been published yet. Please check back soon.'}</p>
             </div>
