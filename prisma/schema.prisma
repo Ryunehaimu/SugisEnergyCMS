@@ -13,6 +13,27 @@ model CmsContent {
   data  Json
 }
 
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  visitorId String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([visitorId, createdAt])
+}
+
+model CmsDraft {
+  id        Int      @id @default(autoincrement())
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+model VisitorPing {
+  visitorId String   @id
+  lastSeen  DateTime @updatedAt
+}
+
 enum Role {
   USER
   ADMIN

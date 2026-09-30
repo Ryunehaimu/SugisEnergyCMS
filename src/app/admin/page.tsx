@@ -3,13 +3,15 @@
 // The CMS editor edits free-form JSON whose shape is defined by the Zod
 // schemas in src/lib/validations.ts on the server side.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect } from 'react';
-import { Save, Image as ImageIcon, Video, Loader2, LogOut, Plus, Trash2, LayoutDashboard, Home, FileText, Settings, ChevronDown, ChevronRight, FolderOpen, X, Calendar, Clock, MapPin, Video as VideoIcon, Globe, Eye, Edit2, MoreVertical } from 'lucide-react';
-import { signOut } from 'next-auth/react';
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { Save, Image as ImageIcon, Video, Loader2, LogOut, Plus, Trash2, LayoutDashboard, Home, FileText, Settings, ChevronDown, ChevronRight, FolderOpen, X, Calendar, Clock, MapPin, Video as VideoIcon, Globe, Eye, Edit2, MoreVertical, TrendingUp, BarChart3, Monitor, Tablet, Smartphone, Activity, Search, Bell } from 'lucide-react';
+import { signOut, useSession } from 'next-auth/react';
 
 // Friendly labels for the CMS section tabs shown in the sidebar.
 const SECTION_LABELS: Record<string, string> = {
   dashboard: 'Dashboard Overview',
+  media: 'Media Library',
+  site: 'Site Identity',
   hero: 'Hero Section',
   mission: 'Mission Statement',
   about: 'About Preview',
@@ -39,7 +41,7 @@ const MENU_GROUPS = [
   {
     title: 'Global Settings',
     icon: Settings,
-    items: ['footer'],
+    items: ['site', 'footer'],
   }
 ];
 
@@ -92,6 +94,37 @@ const setAtPath = (root: any, path: FieldPath, value: any): any => {
 const makeId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.floor(Math.random() * 10000)}`;
 
+// Smooth SVG path (Catmull-Rom → cubic Bezier) for charts.
+const smoothPath = (values: number[], w: number, h: number, pad = 4): string => {
+  if (values.length === 0) return '';
+  const max = Math.max(...values, 1);
+  const pts = values.map((v, i) => [
+    pad + (i * (w - pad * 2)) / Math.max(values.length - 1, 1),
+    h - pad - (v / max) * (h - pad * 2),
+  ]);
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(i + 2, pts.length - 1)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+};
+
+const timeAgo = (iso: string): string => {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+  return `${Math.floor(s / 86400)} d ago`;
+};
+
 // Builds an empty item shaped like an existing list entry.
 const createTemplateFrom = (sample: any): any => {
   if (sample === null || sample === undefined) return '';
@@ -116,9 +149,6 @@ const getItemTitle = (item: any): string => {
   return '';
 };
 
-// Sections that should use table view instead of expanded cards
-const TABLE_VIEW_SECTIONS = ['announcements', 'links', 'stats', 'blocks', 'cards', 'members', 'directors', 'commissioners', 'milestones', 'highlights', 'participation'];
-
 // Sections that have actual pages for preview
 const PREVIEWABLE_SECTIONS = ['aboutPage', 'assetsPage', 'boardPage', 'forewordPage', 'investorPage'];
 
@@ -130,6 +160,9 @@ const SECTION_TO_ROUTE: Record<string, string> = {
   forewordPage: 'foreword',
   investorPage: 'investor',
 };
+
+// Route to show in the live preview iframe for a given CMS section.
+const getRouteForTab = (tab: string): string => SECTION_TO_ROUTE[tab] ?? '';
 
 // Get columns for table view based on array key
 const getTableColumns = (key: string): string[] => {
@@ -149,8 +182,32 @@ const getTableColumns = (key: string): string[] => {
   return columnMap[key] || [];
 };
 
+// Editable keys of array items (all scalar-ish fields except internal ids).
+const getEditableKeys = (items: any[]): string[] => {
+  const keys: string[] = [];
+  items.forEach((item) => {
+    if (item && typeof item === 'object' && !Array.isArray(item)) {
+      Object.keys(item).forEach((k) => {
+        if (k !== 'id' && !keys.includes(k)) keys.push(k);
+      });
+    }
+  });
+  return keys;
+};
+
+// True when every item is a flat object of scalar values — safe for table editing.
+const isScalarItems = (items: any[], keys: string[]) =>
+  items.length > 0 &&
+  items.every(
+    (item) =>
+      item && typeof item === 'object' && !Array.isArray(item) &&
+      keys.every((k) => item[k] === undefined || item[k] === null || typeof item[k] !== 'object')
+  );
+
 export default function AdminDashboard() {
+  const { data: session } = useSession();
   const [data, setData] = useState<Record<string, unknown> | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -163,6 +220,100 @@ export default function AdminDashboard() {
 
   // Preview state
   const [previewState, setPreviewState] = useState<{ isOpen: boolean; section: string | null }>({ isOpen: false, section: null });
+
+  // Analytics state
+  const [stats, setStats] = useState<{
+    totalViews: number;
+    viewsToday: number;
+    views7d: number;
+    onlineNow: number;
+    uniqueVisitorsToday: number;
+    topPages: { path: string; views: number }[];
+    recentViews: { path: string; createdAt: string }[];
+    dailyCounts: { date: string; count: number }[];
+  } | null>(null);
+
+  // Live preview state
+  const [livePreview, setLivePreview] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+  const [iframeVersion, setIframeVersion] = useState(0);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Measure the preview pane so the iframe can be rendered at the device's true
+  // resolution and CSS-scaled down to fit — media queries behave exactly like
+  // a real 1920px desktop / 768px tablet / 390px phone.
+  const previewPaneRef = useRef<HTMLDivElement>(null);
+  const [previewPaneSize, setPreviewPaneSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    if (!livePreview) return;
+    const el = previewPaneRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() =>
+      setPreviewPaneSize({ w: el.clientWidth, h: el.clientHeight })
+    );
+    ro.observe(el);
+    setPreviewPaneSize({ w: el.clientWidth, h: el.clientHeight });
+    return () => ro.disconnect();
+  }, [livePreview]);
+
+  const PREVIEW_DEVICES = {
+    desktop: { w: 1920, h: 1080 },
+    tablet: { w: 768, h: 1024 },
+    mobile: { w: 390, h: 844 },
+  } as const;
+
+  const previewDev = PREVIEW_DEVICES[previewDevice];
+  const previewScale =
+    previewPaneSize.w > 0 && previewPaneSize.h > 0
+      ? Math.min(previewPaneSize.w / previewDev.w, previewPaneSize.h / previewDev.h)
+      : 1;
+
+  // Push editor state to the draft table and refresh the preview iframe.
+  useEffect(() => {
+    if (!livePreview || !data || activeTab === 'dashboard') return;
+    if (draftTimer.current) clearTimeout(draftTimer.current);
+    draftTimer.current = setTimeout(async () => {
+      try {
+        await fetch('/api/draft', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data }),
+        });
+        setIframeVersion((v) => v + 1);
+      } catch {}
+    }, 800);
+    return () => {
+      if (draftTimer.current) clearTimeout(draftTimer.current);
+    };
+  }, [data, livePreview, activeTab]);
+
+  const toggleLivePreview = async () => {
+    if (livePreview) {
+      await fetch('/api/draft', { method: 'DELETE' }).catch(() => {});
+      setLivePreview(false);
+    } else {
+      await fetch('/api/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data }),
+      }).catch(() => {});
+      setLivePreview(true);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab !== 'dashboard') return;
+    let cancelled = false;
+    const load = () =>
+      fetch('/api/analytics')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { if (!cancelled && j) setStats(j); })
+        .catch(() => {});
+    load();
+    const interval = setInterval(load, 15000);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, [activeTab]);
 
   const fetchMedia = async () => {
     setLoadingMedia(true);
@@ -186,6 +337,37 @@ export default function AdminDashboard() {
       updateField(mediaSelectorState.path, url);
     }
     setMediaSelectorState({ isOpen: false, path: null, isVideo: false });
+  };
+
+  // Media library helpers
+  useEffect(() => {
+    if (activeTab === 'media') fetchMedia();
+  }, [activeTab]);
+
+  const deleteMedia = async (name: string) => {
+    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    try {
+      await fetch('/api/upload', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+    } finally {
+      fetchMedia();
+    }
+  };
+
+  const handleLibraryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      await fetch('/api/upload', { method: 'POST', body: formData });
+    } finally {
+      e.target.value = '';
+      fetchMedia();
+    }
   };
   
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
@@ -222,6 +404,10 @@ export default function AdminDashboard() {
       });
       if (res.ok) {
         setMessage('Changes saved successfully!');
+        if (livePreview) {
+          await fetch('/api/draft', { method: 'DELETE' }).catch(() => {});
+          setIframeVersion((v) => v + 1);
+        }
       } else {
         setMessage('Failed to save changes.');
       }
@@ -307,64 +493,116 @@ export default function AdminDashboard() {
     setPreviewState({ isOpen: true, section: section.replace('Page', '').toLowerCase() });
   };
 
+  const query = searchQuery.trim().toLowerCase();
+
+  // Index every scalar CMS field so search can jump straight to it.
+  // Must run unconditionally before the `loading` early return (Rules of Hooks).
+  const searchResults = useMemo(() => {
+    if (!query || !data) return [] as { path: FieldPath; section: string; label: string; preview: string }[];
+    const out: { path: FieldPath; section: string; label: string; preview: string }[] = [];
+    const walk = (value: any, path: FieldPath) => {
+      const lastKey = path[path.length - 1];
+      if (lastKey === 'id') return;
+      if (value === null || typeof value !== 'object') {
+        const label = prettyLabel(String(lastKey));
+        const str = value === null ? '' : String(value);
+        if (label.toLowerCase().includes(query) || str.toLowerCase().includes(query)) {
+          out.push({ path, section: String(path[0]), label, preview: str.slice(0, 60) });
+        }
+        return;
+      }
+      if (Array.isArray(value)) value.forEach((item, i) => walk(item, [...path, i]));
+      else if (value instanceof Object) Object.entries(value).forEach(([k, v]) => walk(v, [...path, k]));
+    };
+    Object.entries(data).forEach(([k, v]) => walk(v, [k]));
+    return out.slice(0, 12);
+  }, [query, data]);
+
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-900"><Loader2 className="animate-spin w-8 h-8 text-primary" /></div>;
+    return <div className="min-h-screen flex items-center justify-center bg-[#E9EDF6] text-gray-900"><Loader2 className="animate-spin w-8 h-8 text-primary" /></div>;
   }
 
   const ctx: FieldContext = { updateField, handleUpload, addListItem, removeListItem, openMediaSelector, openPreview };
+  const emailInitial = (session?.user?.email?.[0] || 'A').toUpperCase();
+
+  const jumpToField = (result: { path: FieldPath; section: string }) => {
+    setActiveTab(result.section);
+    setSearchQuery('');
+    // Wait for the section to render, then scroll + flash the target field.
+    setTimeout(() => {
+      const el = document.querySelector(`[data-field="${CSS.escape(result.path.join('.'))}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-primary', 'rounded-xl');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-primary', 'rounded-xl'), 2000);
+      }
+    }, 120);
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 text-gray-900 flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#E9EDF6] text-gray-900 flex flex-col md:flex-row md:p-4 md:gap-4">
       {/* Sidebar */}
-      <div className="w-full md:w-72 bg-white border-r border-gray-200 shadow-sm p-4 flex flex-col gap-2 overflow-y-auto">
-        <div className="mb-6 px-2">
+      <div className="w-full md:w-64 md:shrink-0 bg-white md:rounded-[1.75rem] shadow-sm p-5 flex flex-col gap-1 overflow-y-auto md:h-[calc(100vh-2rem)] md:sticky md:top-4">
+        <div className="mb-6 px-1">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-orange-600 flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-orange-600 flex items-center justify-center shadow-lg shadow-primary/30">
               <span className="text-white font-bold text-lg">S</span>
             </div>
             <div>
-              <h1 className="font-bold text-lg text-gray-900">Sugih Energy</h1>
-              <p className="text-xs text-gray-500">Content Management</p>
+              <h1 className="font-bold text-lg text-gray-900 leading-tight">Sugih Energy</h1>
+              <p className="text-[11px] text-gray-400">Content Management</p>
             </div>
           </div>
         </div>
-        
+
         <button
           onClick={() => setActiveTab('dashboard')}
-          className={`flex items-center gap-3 text-left px-4 py-3 rounded-xl font-medium transition-all ${activeTab === 'dashboard' ? 'bg-gradient-to-r from-primary to-orange-600 text-white shadow-lg shadow-primary/25' : 'hover:bg-gray-100 text-gray-700'}`}
+          className={`flex items-center gap-3 text-left px-4 py-3 rounded-2xl font-medium transition-all ${activeTab === 'dashboard' ? 'bg-[#1B2559] text-white shadow-lg shadow-[#1B2559]/25' : 'hover:bg-gray-100 text-gray-500'}`}
         >
           <LayoutDashboard className="w-5 h-5" />
-          Dashboard Overview
+          Dashboard
         </button>
 
-        <div className="h-px bg-gray-200 my-3"></div>
+        <button
+          onClick={() => setActiveTab('media')}
+          className={`flex items-center gap-3 text-left px-4 py-3 rounded-2xl font-medium transition-all ${activeTab === 'media' ? 'bg-[#1B2559] text-white shadow-lg shadow-[#1B2559]/25' : 'hover:bg-gray-100 text-gray-500'}`}
+        >
+          <FolderOpen className="w-5 h-5" />
+          Media Library
+        </button>
+
+        <div className="h-px bg-gray-100 my-3"></div>
 
         {MENU_GROUPS.map((group) => {
           const Icon = group.icon;
-          const isOpen = openGroups[group.title];
+          const isOpen = query ? true : openGroups[group.title];
+          const items = query
+            ? group.items.filter((t) => (SECTION_LABELS[t] || prettyLabel(t)).toLowerCase().includes(query))
+            : group.items;
+          if (query && items.length === 0) return null;
           return (
             <div key={group.title} className="flex flex-col">
               <button
                 onClick={() => toggleGroup(group.title)}
-                className="flex items-center justify-between w-full px-4 py-2.5 text-xs font-bold text-gray-500 hover:text-gray-900 transition-colors uppercase tracking-wider"
+                className="flex items-center justify-between w-full px-4 py-2 text-[11px] font-bold text-gray-400 hover:text-gray-600 transition-colors uppercase tracking-wider"
               >
                 <div className="flex items-center gap-2">
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                   {group.title}
                 </div>
-                {isOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+                {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
               </button>
-              
+
               {isOpen && (
-                <div className="flex flex-col gap-1 mt-2 mb-4">
-                  {group.items.map((tab) => (
-                    // Only render tabs that exist in data, just in case
+                <div className="flex flex-col gap-0.5 mt-1 mb-3">
+                  {items.map((tab) => (
                     data?.[tab] !== undefined ? (
                       <button
                         key={tab}
                         onClick={() => setActiveTab(tab)}
-                        className={`text-left pl-10 pr-4 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === tab ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-gray-100 text-gray-600'}`}
+                        className={`flex items-center gap-3 text-left pl-4 pr-4 py-2.5 rounded-2xl text-sm font-medium transition-all ${activeTab === tab ? 'bg-[#1B2559] text-white shadow-lg shadow-[#1B2559]/25' : 'hover:bg-gray-100 text-gray-500'}`}
                       >
+                        <span className={`w-1.5 h-1.5 rounded-full ${activeTab === tab ? 'bg-white' : 'bg-gray-300'}`} />
                         {SECTION_LABELS[tab] || prettyLabel(tab)}
                       </button>
                     ) : null
@@ -376,10 +614,10 @@ export default function AdminDashboard() {
         })}
 
         {/* 🔒 SECURITY: Explicit sign-out to invalidate session */}
-        <div className="mt-auto pt-4 border-t border-gray-200">
+        <div className="mt-auto pt-4 border-t border-gray-100">
           <button
             onClick={() => signOut({ callbackUrl: '/admin/login' })}
-            className="w-full flex items-center gap-2 text-left px-4 py-3 rounded-xl font-medium text-red-500 hover:bg-red-50 transition-colors"
+            className="w-full flex items-center gap-3 text-left px-4 py-3 rounded-2xl font-medium text-red-400 hover:bg-red-50 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             Sign Out
@@ -388,9 +626,64 @@ export default function AdminDashboard() {
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 p-6 md:p-8 h-screen overflow-y-auto">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
+      <div className="flex-1 p-4 md:p-2 h-screen overflow-y-auto">
+        <div className={`${livePreview ? 'max-w-none' : 'max-w-5xl'} mx-auto`}>
+          {/* Top bar */}
+          <div className="flex items-center gap-4 mb-6 bg-white rounded-2xl px-4 py-2.5 shadow-sm">
+            <div className="relative flex-1 max-w-xs">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && searchResults.length > 0) jumpToField(searchResults[0]);
+                  if (e.key === 'Escape') setSearchQuery('');
+                }}
+                placeholder="Search fields…"
+                className="w-full bg-gray-100 rounded-xl pl-10 pr-4 py-2 text-sm outline-none focus:ring-2 focus:ring-[#1B2559]/15 transition-all"
+              />
+              {query && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-40 max-h-80 overflow-y-auto">
+                  {searchResults.length === 0 ? (
+                    <p className="px-4 py-3 text-xs text-gray-400">No matching fields</p>
+                  ) : (
+                    searchResults.map((r, i) => (
+                      <button
+                        key={i}
+                        onMouseDown={(e) => { e.preventDefault(); jumpToField(r); }}
+                        className="w-full text-left px-4 py-2.5 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-medium text-gray-800 truncate">{r.label}</span>
+                          <span className="text-[10px] font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-full shrink-0">
+                            {SECTION_LABELS[r.section] || prettyLabel(r.section)}
+                          </span>
+                        </div>
+                        {r.preview && <p className="text-[11px] text-gray-400 truncate mt-0.5">{r.preview}</p>}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="flex items-center gap-3 ml-auto">
+              <button className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors">
+                <Bell className="w-4 h-4" />
+              </button>
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-orange-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-primary/25">
+                  {emailInitial}
+                </div>
+                <div className="hidden md:block">
+                  <p className="text-xs font-semibold text-gray-900 leading-tight">Admin</p>
+                  <p className="text-[11px] text-gray-400 leading-tight max-w-[160px] truncate">{session?.user?.email || ''}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-2xl md:text-3xl font-bold text-gray-900">{SECTION_LABELS[activeTab] || prettyLabel(activeTab)}</h2>
               <p className="text-sm text-gray-500 mt-1">Edit and manage your website content</p>
@@ -402,7 +695,7 @@ export default function AdminDashboard() {
                   {message}
                 </div>
               )}
-              {activeTab !== 'dashboard' && (
+              {!['dashboard', 'media'].includes(activeTab) && (
                 <>
                   {PREVIEWABLE_SECTIONS.includes(activeTab) && (
                     <button
@@ -413,6 +706,17 @@ export default function AdminDashboard() {
                       Preview
                     </button>
                   )}
+                  <button
+                    onClick={toggleLivePreview}
+                    className={`flex items-center gap-2 px-4 py-3 rounded-xl font-medium transition-colors ${
+                      livePreview
+                        ? 'bg-primary text-white shadow-lg shadow-primary/25'
+                        : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
+                    }`}
+                  >
+                    <Globe className="w-4 h-4" />
+                    {livePreview ? 'Exit Live Edit' : 'Live Edit'}
+                  </button>
                   <button
                     onClick={handleSave}
                     disabled={saving}
@@ -427,28 +731,280 @@ export default function AdminDashboard() {
           </div>
 
           {activeTab === 'dashboard' ? (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center flex flex-col items-center justify-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-primary/10 to-orange-100 text-primary rounded-full flex items-center justify-center mb-6">
-                <LayoutDashboard className="w-10 h-10" />
-              </div>
-              <h3 className="text-2xl font-bold mb-3 text-gray-900">Welcome to Sugih Energy CMS</h3>
-              <p className="text-gray-500 max-w-md">
-                Select a section from the sidebar to start editing the website content. Your changes will be saved to the database.
-              </p>
-              <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-2xl">
-                {['hero', 'aboutPage', 'assetsPage', 'investorPage'].map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className="p-4 rounded-xl border border-gray-200 hover:border-primary/30 hover:bg-primary/5 transition-all text-center"
-                  >
-                    <p className="font-medium text-sm text-gray-700">{SECTION_LABELS[tab] || prettyLabel(tab)}</p>
-                  </button>
+            <div className="space-y-5">
+              {/* Pastel stat cards with sparklines */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {(
+                  [
+                    { label: 'Online Now', value: stats?.onlineNow, sub: 'active in last 5 min', bg: 'bg-[#DFF3E6]', icon: Activity },
+                    { label: 'Views Today', value: stats?.viewsToday, sub: `${stats?.uniqueVisitorsToday ?? '—'} unique visitors`, bg: 'bg-[#E4E3FF]', icon: Eye },
+                    { label: 'Last 7 Days', value: stats?.views7d, sub: 'pageviews', bg: 'bg-[#FFE7CE]', icon: TrendingUp },
+                    { label: 'All Time', value: stats?.totalViews, sub: 'total pageviews', bg: 'bg-[#DDEBFF]', icon: BarChart3 },
+                  ] as const
+                ).map((c) => (
+                  <div key={c.label} className={`${c.bg} rounded-3xl p-5 flex flex-col`}>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-xs font-semibold text-gray-600">{c.label}</span>
+                      <c.icon className="w-4 h-4 text-gray-500" />
+                    </div>
+                    <p className="text-2xl font-bold text-gray-900 mb-1">{c.value ?? '—'}</p>
+                    <p className="text-[11px] text-gray-500 mb-3">{c.sub}</p>
+                    <svg viewBox="0 0 120 32" preserveAspectRatio="none" className="w-full h-8 mt-auto">
+                      <path
+                        d={smoothPath((stats?.dailyCounts ?? []).map((d) => d.count), 120, 32)}
+                        fill="none"
+                        stroke="#2B3674"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </div>
                 ))}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                {/* Big area chart */}
+                <div className="lg:col-span-2 bg-white rounded-3xl shadow-sm p-6">
+                  <div className="flex items-center justify-between mb-1">
+                    <h3 className="font-bold text-gray-900">Weekly Traffic</h3>
+                    <span className="text-[11px] font-medium text-gray-400 bg-gray-100 px-3 py-1 rounded-full">This Week</span>
+                  </div>
+                  <p className="text-xs text-gray-400 mb-4">pageviews per day · refreshes every 15s</p>
+                  {stats ? (
+                    <>
+                      <svg viewBox="0 0 640 200" preserveAspectRatio="none" className="w-full h-48">
+                        <defs>
+                          <linearGradient id="trafficFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#5B4DFF" stopOpacity="0.35" />
+                            <stop offset="100%" stopColor="#5B4DFF" stopOpacity="0" />
+                          </linearGradient>
+                        </defs>
+                        <path
+                          d={`${smoothPath(stats.dailyCounts.map((d) => d.count), 640, 200)} L636,200 L4,200 Z`}
+                          fill="url(#trafficFill)"
+                        />
+                        <path
+                          d={smoothPath(stats.dailyCounts.map((d) => d.count), 640, 200)}
+                          fill="none"
+                          stroke="#5B4DFF"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <div className="flex justify-between mt-2 px-1">
+                        {stats.dailyCounts.map((d) => (
+                          <span key={d.date} className="text-[11px] text-gray-400">
+                            {new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' })}
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="h-48 flex items-center justify-center text-gray-400">
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Recent activity */}
+                <div className="bg-white rounded-3xl shadow-sm p-6">
+                  <div className="flex items-center justify-between mb-5">
+                    <h3 className="font-bold text-gray-900">Recent Activity</h3>
+                    <Globe className="w-4 h-4 text-gray-400" />
+                  </div>
+                  {stats ? (
+                    stats.recentViews.length === 0 ? (
+                      <div className="h-40 flex items-center justify-center text-gray-400 text-sm text-center px-4">
+                        No visits yet — data appears once visitors browse the site.
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {stats.recentViews.map((v, i) => (
+                          <div key={i} className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-full bg-[#EEF1FB] text-[#5B4DFF] flex items-center justify-center shrink-0">
+                              <Eye className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-semibold text-gray-800 truncate">{v.path}</p>
+                              <p className="text-[11px] text-gray-400">{timeAgo(v.createdAt)}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  ) : (
+                    <div className="h-40 flex items-center justify-center text-gray-400">
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Top pages */}
+              <div className="bg-white rounded-3xl shadow-sm p-6">
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="font-bold text-gray-900">Top Pages</h3>
+                  <span className="text-[11px] font-medium text-gray-400 bg-gray-100 px-3 py-1 rounded-full">Last 7 Days</span>
+                </div>
+                {stats ? (
+                  stats.topPages.length === 0 ? (
+                    <div className="py-8 text-center text-gray-400 text-sm">No traffic recorded yet.</div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+                      {stats.topPages.map((p) => {
+                        const max = stats.topPages[0]?.views || 1;
+                        return (
+                          <div key={p.path}>
+                            <div className="flex justify-between text-sm mb-1.5">
+                              <span className="font-medium text-gray-700 truncate">{p.path}</span>
+                              <span className="text-gray-500 font-semibold shrink-0 ml-2">{p.views} views</span>
+                            </div>
+                            <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-gradient-to-r from-[#5B4DFF] to-[#8F85FF] rounded-full"
+                                style={{ width: `${(p.views / max) * 100}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )
+                ) : (
+                  <div className="py-8 flex items-center justify-center text-gray-400">
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : activeTab === 'media' ? (
+            <div className="bg-white rounded-3xl shadow-sm p-6 md:p-8">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="font-bold text-lg text-gray-900">Uploaded Files</h3>
+                  <p className="text-xs text-gray-400 mt-1">{mediaFiles.length} file{mediaFiles.length !== 1 ? 's' : ''} in /public/uploads</p>
+                </div>
+                <div className="relative">
+                  <input
+                    type="file"
+                    accept="image/*,video/*,.pdf"
+                    onChange={handleLibraryUpload}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                  <button className="flex items-center gap-2 bg-gradient-to-r from-primary to-orange-600 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-primary/25">
+                    <Plus className="w-4 h-4" /> Upload File
+                  </button>
+                </div>
+              </div>
+
+              {loadingMedia ? (
+                <div className="flex justify-center items-center h-48">
+                  <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                </div>
+              ) : mediaFiles.length === 0 ? (
+                <div className="text-center py-16 text-gray-400">
+                  <FolderOpen className="w-16 h-16 mx-auto mb-4 opacity-20" />
+                  <p className="font-medium">No files uploaded yet.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {mediaFiles.map((file) => (
+                    <div key={file.name} className="group relative aspect-video bg-gray-100 rounded-2xl overflow-hidden border border-gray-100">
+                      {file.type === 'video' ? (
+                        <video src={file.url} className="w-full h-full object-cover" />
+                      ) : file.type === 'document' ? (
+                        <div className="w-full h-full bg-blue-50 flex items-center justify-center">
+                          <FileText className="w-8 h-8 text-blue-500" />
+                        </div>
+                      ) : (
+                        <img src={file.url} alt={file.name} className="w-full h-full object-cover" />
+                      )}
+                      <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between gap-2">
+                        <p className="text-white text-[11px] font-medium truncate" title={file.name}>{file.name}</p>
+                        <div className="flex gap-1 shrink-0">
+                          <button
+                            onClick={() => { navigator.clipboard.writeText(file.url); setMessage('URL copied!'); setTimeout(() => setMessage(''), 2000); }}
+                            className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg text-white transition-colors"
+                            title="Copy URL"
+                          >
+                            <Globe className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => deleteMedia(file.name)}
+                            className="p-1.5 bg-red-500/80 hover:bg-red-500 rounded-lg text-white transition-colors"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : livePreview ? (
+            <div className="flex gap-6 h-[calc(100vh-11rem)]">
+              <div className="w-[45%] min-w-[380px] bg-white rounded-3xl shadow-sm p-6 overflow-y-auto space-y-6">
+                <div className="flex items-center gap-2 text-xs font-semibold text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                  <Globe className="w-3.5 h-3.5" />
+                  Live preview shows unsaved draft — click Save Changes to publish.
+                </div>
+                {renderFields(data?.[activeTab], [activeTab], ctx)}
+              </div>
+              <div className="flex-1 bg-gray-900 rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
+                {/* Device switcher */}
+                <div className="flex items-center justify-center gap-1 p-2 bg-gray-800 border-b border-gray-700">
+                  {(
+                    [
+                      { id: 'desktop', icon: Monitor, label: 'Desktop · 1920×1080' },
+                      { id: 'tablet', icon: Tablet, label: 'Tablet · 768×1024' },
+                      { id: 'mobile', icon: Smartphone, label: 'Mobile · 390×844' },
+                    ] as const
+                  ).map((d) => (
+                    <button
+                      key={d.id}
+                      onClick={() => setPreviewDevice(d.id)}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        previewDevice === d.id
+                          ? 'bg-primary text-white'
+                          : 'text-gray-400 hover:text-white hover:bg-gray-700'
+                      }`}
+                    >
+                      <d.icon className="w-4 h-4" />
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+                <div
+                  ref={previewPaneRef}
+                  className="flex-1 overflow-hidden bg-gray-900 flex items-center justify-center"
+                >
+                  <div
+                    className="shrink-0 rounded-lg overflow-hidden shadow-2xl ring-1 ring-white/10 transition-all duration-300"
+                    style={{
+                      width: previewDev.w * previewScale,
+                      height: previewDev.h * previewScale,
+                    }}
+                  >
+                    <iframe
+                      key={`${activeTab}-${iframeVersion}`}
+                      src={`/${getRouteForTab(activeTab)}`}
+                      className="border-0 bg-white"
+                      style={{
+                        width: previewDev.w,
+                        height: previewDev.h,
+                        transform: `scale(${previewScale})`,
+                        transformOrigin: 'top left',
+                      }}
+                      title="Live Preview"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           ) : (
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8 space-y-6">
+            <div className="bg-white rounded-3xl shadow-sm p-6 md:p-8 space-y-6">
               {renderFields(data?.[activeTab], [activeTab], ctx)}
             </div>
           )}
@@ -573,11 +1129,18 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     if (key === 'id') return null;
 
     if (Array.isArray(value)) {
-      const useTableView = TABLE_VIEW_SECTIONS.includes(key);
-      const columns = getTableColumns(key);
+      // Prefer table view for known sections, and automatically for any list of
+      // flat scalar items with a manageable number of columns.
+      const editableKeys = getEditableKeys(value);
+      const mappedColumns = getTableColumns(key);
+      const columns = mappedColumns.length > 0 ? mappedColumns : editableKeys;
+      const useTableView =
+        columns.length > 0 &&
+        columns.length <= 6 &&
+        isScalarItems(value, editableKeys);
 
       return (
-        <div key={key} className="border-t border-gray-200 pt-8 mt-8 first:border-0 first:pt-0 first:mt-0">
+        <div key={key} data-field={currentPath.join('.')} className="border-t border-gray-200 pt-8 mt-8 first:border-0 first:pt-0 first:mt-0">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h3 className="font-bold text-xl text-gray-900">{prettyLabel(key)}</h3>
@@ -687,7 +1250,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
 
     if (typeof value === 'object' && value !== null) {
       return (
-        <div key={key} className="bg-gray-50 rounded-xl p-6 border border-gray-200">
+        <div key={key} data-field={currentPath.join('.')} className="bg-gray-50 rounded-xl p-6 border border-gray-200">
           <h3 className="font-bold text-lg text-gray-900 mb-6 pb-4 border-b border-gray-200">{prettyLabel(key)}</h3>
           {renderFields(value, currentPath, ctx)}
         </div>
@@ -698,7 +1261,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     if (key.toLowerCase().includes('image') || key.toLowerCase().includes('video')) {
       const isVideo = key.toLowerCase().includes('video');
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
           <div className="flex items-end gap-4">
             <div className="flex-1">
@@ -750,7 +1313,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Document fields (PDF) - specifically for documentUrl in announcements
     if (key === 'documentUrl') {
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
           <div className="flex items-end gap-4">
             <div className="flex-1">
@@ -803,7 +1366,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Date fields
     if (key === 'date') {
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
           <div className="relative">
             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -821,7 +1384,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Time fields
     if (key === 'time') {
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
           <div className="relative">
             <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -839,7 +1402,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Meeting type (online/offline) - for RUPS
     if (key === 'meetingType') {
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
           <div className="flex gap-4">
             <label className="flex items-center gap-2 cursor-pointer">
@@ -872,7 +1435,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Zoom link field
     if (key === 'zoomLink') {
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">
             <VideoIcon className="w-4 h-4 inline mr-1" />
             {prettyLabel(key)}
@@ -892,7 +1455,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Maps link field
     if (key === 'mapsLink') {
       return (
-        <div key={key} className="mb-6">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">
             <MapPin className="w-4 h-4 inline mr-1" />
             {prettyLabel(key)}
@@ -912,7 +1475,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     // Boolean fields
     if (typeof value === 'boolean') {
       return (
-        <div key={key} className="mb-6 flex items-center gap-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
+        <div key={key} data-field={currentPath.join('.')} className="mb-6 flex items-center gap-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
           <input
             type="checkbox"
             checked={value}
@@ -931,7 +1494,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     const isMultiline = strValue.length > 100 || key.includes('description') || key.includes('text') || key.includes('paragraphs');
 
     return (
-      <div key={key} className="mb-6">
+      <div key={key} data-field={currentPath.join('.')} className="mb-6">
         <label className="block text-sm font-semibold text-gray-700 mb-2">
           {prettyLabel(key)}
         </label>

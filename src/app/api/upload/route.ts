@@ -90,3 +90,36 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ files: fileDetails });
   });
 }
+
+// 🔒 SECURITY: Deleting is a non-GET mutation — middleware already requires ADMIN.
+export async function DELETE(request: NextRequest) {
+  return apiHandler(request, async () => {
+    let body: { name?: unknown };
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
+    }
+
+    const { name } = body;
+
+    // 🔒 SECURITY: basename strips any path segments — prevents ../ traversal
+    if (typeof name !== 'string' || !name || path.basename(name) !== name || !ALLOWED_EXTENSIONS.has(path.extname(name.toLowerCase()))) {
+      return NextResponse.json({ error: 'Invalid file name.' }, { status: 400 });
+    }
+
+    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+    const filePath = path.resolve(uploadDir, name);
+    if (!filePath.startsWith(path.resolve(uploadDir))) {
+      return NextResponse.json({ error: 'Invalid file path.' }, { status: 400 });
+    }
+
+    try {
+      await fs.unlink(filePath);
+    } catch {
+      return NextResponse.json({ error: 'File not found.' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true });
+  });
+}
