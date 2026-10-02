@@ -37,7 +37,7 @@ const MENU_GROUPS = [
   {
     title: 'Sub Pages',
     icon: FileText,
-    items: ['aboutPage', 'assetsPage', 'boardPage', 'forewordPage', 'investorPage'],
+    items: ['aboutPage', 'assetsPage', 'boardPage', 'forewordPage'],
   },
   {
     title: 'Global Settings',
@@ -65,6 +65,7 @@ const HIDDEN_KEYS = new Set(['id', 'visible']);
 const HIDDEN_PATHS = new Set([
   'hero.video',      // hero video is managed via the uploaded file, not edited here
   'about.image',     // About Preview does not render an image
+  'site.maintenance', // toggled from the Dashboard switch instead
 ]);
 
 // Fields rendered as a strict dropdown — only these values are valid.
@@ -87,7 +88,6 @@ type FieldContext = {
   addListItem: (path: FieldPath) => void;
   removeListItem: (path: FieldPath) => void;
   openMediaSelector?: (path: FieldPath, isVideo: boolean) => void;
-  openPreview?: (section: string) => void;
   openEditItem?: (path: FieldPath) => void;
   generatePdf?: (itemPath: FieldPath) => void;
   generatingPath: string | null;
@@ -189,9 +189,6 @@ const getItemTitle = (item: any): string => {
   return '';
 };
 
-// Sections that have actual pages for preview
-const PREVIEWABLE_SECTIONS = ['aboutPage', 'assetsPage', 'boardPage', 'forewordPage', 'investorPage'];
-
 // Map CMS section names to actual page routes
 const SECTION_TO_ROUTE: Record<string, string> = {
   aboutPage: 'about',
@@ -259,8 +256,6 @@ export default function AdminDashboard() {
   const [mediaFiles, setMediaFiles] = useState<{ name: string; url: string; type: string; createdAt: number }[]>([]);
   const [loadingMedia, setLoadingMedia] = useState(false);
 
-  // Preview state
-  const [previewState, setPreviewState] = useState<{ isOpen: boolean; section: string | null }>({ isOpen: false, section: null });
 
   // Analytics state
   const [stats, setStats] = useState<{
@@ -309,6 +304,30 @@ export default function AdminDashboard() {
     previewPaneSize.w > 0 && previewPaneSize.h > 0
       ? Math.min(previewPaneSize.w / previewDev.w, previewPaneSize.h / previewDev.h)
       : 1;
+
+  // Flip site-wide maintenance mode and persist immediately.
+  const toggleMaintenance = async () => {
+    const next: any = {
+      ...(data as any),
+      site: { ...((data as any)?.site || {}), maintenance: !(data as any)?.site?.maintenance },
+    };
+    setData(next);
+    try {
+      const res = await fetch('/api/content', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(next),
+      });
+      notify(
+        res.ok
+          ? `Maintenance mode ${next.site.maintenance ? 'ENABLED — visitors see Under Construction' : 'disabled'}`
+          : 'Failed to update maintenance mode',
+        res.ok
+      );
+    } catch {
+      notify('Failed to update maintenance mode', false);
+    }
+  };
 
   // Push editor state to the draft table and refresh the preview iframe.
   useEffect(() => {
@@ -588,10 +607,6 @@ export default function AdminDashboard() {
     });
   };
 
-  const openPreview = (section: string) => {
-    setPreviewState({ isOpen: true, section: section.replace('Page', '').toLowerCase() });
-  };
-
   const query = searchQuery.trim().toLowerCase();
 
   // Index every scalar CMS field so search can jump straight to it.
@@ -621,7 +636,7 @@ export default function AdminDashboard() {
     return <div className="min-h-screen flex items-center justify-center bg-[#E9EDF6] text-gray-900"><Loader2 className="animate-spin w-8 h-8 text-primary" /></div>;
   }
 
-  const ctx: FieldContext = { updateField, handleUpload, addListItem, removeListItem, openMediaSelector, openPreview, openEditItem: setEditItem, generatePdf, generatingPath, expandedKeys, toggleItem, uploadingPath };
+  const ctx: FieldContext = { updateField, handleUpload, addListItem, removeListItem, openMediaSelector, openEditItem: setEditItem, generatePdf, generatingPath, expandedKeys, toggleItem, uploadingPath };
   const emailInitial = (session?.user?.email?.[0] || 'A').toUpperCase();
 
   const jumpToField = (result: { path: FieldPath; section: string }, isError = false) => {
@@ -680,6 +695,14 @@ export default function AdminDashboard() {
         >
           <FolderOpen className="w-5 h-5" />
           Media Library
+        </button>
+
+        <button
+          onClick={() => setActiveTab('investorPage')}
+          className={`flex items-center gap-3 text-left px-4 py-3 rounded-2xl font-medium transition-all ${activeTab === 'investorPage' ? 'bg-[#1B2559] text-white shadow-lg shadow-[#1B2559]/25' : 'hover:bg-gray-100 text-gray-500'}`}
+        >
+          <BarChart3 className="w-5 h-5" />
+          Investor Portal
         </button>
 
         <div className="h-px bg-gray-100 my-3"></div>
@@ -816,15 +839,6 @@ export default function AdminDashboard() {
               )}
               {!['dashboard', 'media'].includes(activeTab) && (
                 <>
-                  {PREVIEWABLE_SECTIONS.includes(activeTab) && (
-                    <button
-                      onClick={() => openPreview(activeTab)}
-                      className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-xl font-medium transition-colors"
-                    >
-                      <Eye className="w-4 h-4" />
-                      Preview
-                    </button>
-                  )}
                   <button
                     onClick={toggleLivePreview}
                     className={`flex items-center gap-2 px-4 py-3 rounded-xl font-medium transition-colors ${
@@ -851,6 +865,30 @@ export default function AdminDashboard() {
 
           {activeTab === 'dashboard' ? (
             <div className="space-y-5">
+              {/* Maintenance mode switch */}
+              <div className="bg-white rounded-3xl shadow-sm p-5 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${(data as any)?.site?.maintenance ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-400'}`}>
+                    <Settings className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-gray-900 text-sm">Maintenance Mode</h3>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      {(data as any)?.site?.maintenance
+                        ? 'ON — visitors see the Under Construction page'
+                        : 'Off — website is live for visitors'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={toggleMaintenance}
+                  className={`relative w-14 h-8 rounded-full transition-colors shrink-0 ${(data as any)?.site?.maintenance ? 'bg-amber-500' : 'bg-gray-200'}`}
+                  title="Toggle maintenance mode"
+                >
+                  <span className={`absolute top-1 w-6 h-6 rounded-full bg-white shadow transition-all ${(data as any)?.site?.maintenance ? 'left-7' : 'left-1'}`} />
+                </button>
+              </div>
+
               {/* Pastel stat cards with sparklines */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {(
@@ -1320,42 +1358,6 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* Preview Modal */}
-      {previewState.isOpen && previewState.section && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50">
-              <div>
-                <h3 className="text-xl font-bold text-gray-900">Preview: {SECTION_LABELS[previewState.section] || prettyLabel(previewState.section)}</h3>
-                <p className="text-sm text-gray-500 mt-1">How this section will appear on the website</p>
-              </div>
-              <button 
-                onClick={() => setPreviewState({ isOpen: false, section: null })}
-                className="p-2 hover:bg-gray-200 rounded-full transition-colors"
-              >
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto bg-gray-900">
-              <iframe 
-                src={`/${previewState.section}`}
-                className="w-full h-full border-0"
-                title="Preview"
-              />
-            </div>
-            
-            <div className="p-4 border-t border-gray-100 bg-white flex justify-end gap-3">
-              <button 
-                onClick={() => setPreviewState({ isOpen: false, section: null })}
-                className="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors"
-              >
-                Close Preview
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
