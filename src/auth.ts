@@ -1,4 +1,4 @@
-import NextAuth from 'next-auth';
+import NextAuth, { CredentialsSignin } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcrypt';
@@ -9,6 +9,14 @@ const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8).max(128),
 });
+
+// Custom error codes surfaced to the login form via signIn result.code
+class UserNotFoundError extends CredentialsSignin {
+  code = 'user_not_found';
+}
+class WrongPasswordError extends CredentialsSignin {
+  code = 'wrong_password';
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -29,11 +37,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         if (!user) {
           await bcrypt.compare(password, '$2b$10$invalidhashtopreventtimingattacks');
-          return null;
+          throw new UserNotFoundError();
         }
 
         const isValidPassword = await bcrypt.compare(password, user.password);
-        if (!isValidPassword) return null;
+        if (!isValidPassword) throw new WrongPasswordError();
 
         return { id: user.id, email: user.email, role: user.role };
       },

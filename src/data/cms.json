@@ -502,5 +502,58 @@
     "logoText": "SUGIH ENERGY",
     "logoImage": "",
     "favicon": ""
+  },
+  "nav": {
+    "items": [
+      {
+        "id": "nav-about",
+        "label": "ABOUT US",
+        "href": "/about",
+        "enabled": true,
+        "cta": false
+      },
+      {
+        "id": "nav-assets",
+        "label": "EXPLORATION & PRODUCTION",
+        "href": "/assets",
+        "enabled": true,
+        "cta": false
+      },
+      {
+        "id": "nav-strategy",
+        "label": "STRATEGY",
+        "href": "/about#vision",
+        "enabled": true,
+        "cta": false
+      },
+      {
+        "id": "nav-board",
+        "label": "BOARD & GOVERNANCE",
+        "href": "/board",
+        "enabled": true,
+        "cta": false
+      },
+      {
+        "id": "nav-foreword",
+        "label": "FOREWORD",
+        "href": "/foreword",
+        "enabled": true,
+        "cta": false
+      },
+      {
+        "id": "nav-contact",
+        "label": "CONTACT",
+        "href": "/#contact",
+        "enabled": true,
+        "cta": false
+      },
+      {
+        "id": "nav-investor",
+        "label": "INVESTOR PORTAL",
+        "href": "/investor",
+        "enabled": true,
+        "cta": true
+      }
+    ]
   }
 }

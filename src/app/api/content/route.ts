@@ -32,7 +32,15 @@ export async function POST(request: NextRequest) {
     const parsed = cmsPayloadSchema.safeParse(rawBody);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: 'Invalid request payload.', details: parsed.error.flatten().fieldErrors },
+        {
+          error: 'Invalid request payload.',
+          details: parsed.error.flatten().fieldErrors,
+          // Full issue paths so the admin UI can point at the exact field
+          issues: parsed.error.issues.map((i) => ({
+            path: i.path.join('.'),
+            message: i.message,
+          })),
+        },
         { status: 400 }
       );
     }

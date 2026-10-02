@@ -34,6 +34,9 @@ const securityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Allow LAN access to the dev server (HMR/resources) e.g. http://192.168.1.2:3000
+  allowedDevOrigins: ['192.168.1.2'],
+
   // Keep native addons on the Node server (not Edge/middleware)
   serverExternalPackages: ['bcrypt', 'node-gyp-build', '@prisma/client', 'prisma'],
 

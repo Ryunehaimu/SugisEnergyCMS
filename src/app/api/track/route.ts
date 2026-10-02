@@ -30,7 +30,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
     }
 
-    await prisma.pageView.create({ data: { path, visitorId } });
+    // Same visitor on the same page counts once per day — repeat navigation
+    // within the day is deduped so "views" reflects distinct visits.
+    const dayStart = new Date();
+    dayStart.setHours(0, 0, 0, 0);
+    const already = await prisma.pageView.findFirst({
+      where: { path, visitorId, createdAt: { gte: dayStart } },
+      select: { id: true },
+    });
+
+    if (!already) {
+      await prisma.pageView.create({ data: { path, visitorId } });
+    }
 
     return NextResponse.json({ success: true });
   });

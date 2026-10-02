@@ -3,9 +3,23 @@
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 
+const DEFAULT_NAV = [
+  { label: 'ABOUT US', href: '/about' },
+  { label: 'EXPLORATION & PRODUCTION', href: '/assets' },
+  { label: 'STRATEGY', href: '/about#vision' },
+  { label: 'BOARD & GOVERNANCE', href: '/board' },
+  { label: 'FOREWORD', href: '/foreword' },
+  { label: 'CONTACT', href: '/#contact' },
+  { label: 'INVESTOR PORTAL', href: '/investor', cta: true },
+];
+
 export default function Navbar({ cms }: { cms?: any }) {
   const site = cms?.site;
   const logoText = site?.logoText || 'SUGIH ENERGY';
+  const navItems: { label: string; href: string; enabled?: boolean; cta?: boolean }[] =
+    (cms?.nav?.items?.length ? cms.nav.items : DEFAULT_NAV).filter((i: any) => i.enabled !== false);
+  const links = navItems.filter((i) => !i.cta);
+  const ctas = navItems.filter((i) => i.cta);
   const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -44,7 +58,7 @@ export default function Navbar({ cms }: { cms?: any }) {
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-3 md:px-4 sm:px-6 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2" onClick={closeMobileMenu}>
             {site?.logoImage ? (
-              <img src={site.logoImage} alt={logoText} className="h-6 md:h-8 w-auto object-contain" />
+              <img src={site.logoImage} alt={logoText} className="h-7 md:h-9 w-auto max-w-[140px] md:max-w-[180px] object-contain" />
             ) : (
               <div className="w-6 h-6 md:w-8 md:h-8 rounded-full bg-primary flex items-center justify-center">
                 <span className="text-white font-bold text-[10px] md:text-sm">{logoText[0] || 'S'}</span>
@@ -54,18 +68,17 @@ export default function Navbar({ cms }: { cms?: any }) {
           </Link>
           
           <div className="hidden md:flex items-center gap-4 md:gap-8 text-xs md:text-sm font-medium text-gray-300">
-            <Link href="/about" className="hover:text-primary transition-colors text-white">ABOUT US</Link>
-            <Link href="/assets" className="hover:text-primary transition-colors text-white">EXPLORATION & PRODUCTION</Link>
-            <Link href="/about#vision" className="hover:text-primary transition-colors text-white">STRATEGY</Link>
-            <Link href="/board" className="hover:text-primary transition-colors text-white">BOARD & GOVERNANCE</Link>
-            <Link href="/foreword" className="hover:text-primary transition-colors text-white">FOREWORD</Link>
-            <Link href="/#contact" className="hover:text-primary transition-colors text-white">CONTACT</Link>
+            {links.map((item) => (
+              <Link key={item.href + item.label} href={item.href} className="hover:text-primary transition-colors text-white">{item.label}</Link>
+            ))}
           </div>
-          
-          <div className="hidden md:block">
-            <Link href="/investor" className="inline-flex border border-white/20 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium hover:bg-white/10 transition-colors text-white">
-              INVESTOR PORTAL
-            </Link>
+
+          <div className="hidden md:flex items-center gap-3">
+            {ctas.map((item) => (
+              <Link key={item.href + item.label} href={item.href} className="inline-flex border border-white/20 px-3 md:px-4 py-1.5 md:py-2 rounded-full text-xs md:text-sm font-medium hover:bg-white/10 transition-colors text-white">
+                {item.label}
+              </Link>
+            ))}
           </div>
 
           {/* Mobile menu button */}
@@ -87,18 +100,19 @@ export default function Navbar({ cms }: { cms?: any }) {
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 bg-[#0B1117] pt-20 md:pt-24 pb-6 px-4 sm:px-6 flex flex-col md:hidden overflow-y-auto">
           <div className="flex flex-col gap-4 md:gap-6 text-base md:text-lg font-medium">
-            <Link href="/about" className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>ABOUT US</Link>
-            <Link href="/assets" className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>EXPLORATION & PRODUCTION</Link>
-            <Link href="/about#vision" className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>STRATEGY</Link>
-            <Link href="/board" className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>BOARD & GOVERNANCE</Link>
-            <Link href="/foreword" className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>FOREWORD</Link>
-            <Link href="/#contact" className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>CONTACT</Link>
-            
-            <div className="pt-4 md:pt-6 border-t border-white/10 mt-2">
-              <Link href="/investor" className="inline-flex border border-white/20 px-5 md:px-6 py-2.5 md:py-3 rounded-full text-xs md:text-sm font-medium hover:bg-white/10 transition-colors text-white text-center" onClick={closeMobileMenu}>
-                INVESTOR PORTAL
-              </Link>
-            </div>
+            {links.map((item) => (
+              <Link key={item.href + item.label} href={item.href} className="text-white hover:text-primary transition-colors" onClick={closeMobileMenu}>{item.label}</Link>
+            ))}
+
+            {ctas.length > 0 && (
+              <div className="pt-4 md:pt-6 border-t border-white/10 mt-2 flex flex-col gap-3">
+                {ctas.map((item) => (
+                  <Link key={item.href + item.label} href={item.href} className="inline-flex border border-white/20 px-5 md:px-6 py-2.5 md:py-3 rounded-full text-xs md:text-sm font-medium hover:bg-white/10 transition-colors text-white text-center" onClick={closeMobileMenu}>
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

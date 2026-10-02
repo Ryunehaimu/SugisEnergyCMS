@@ -302,8 +302,21 @@ const siteSchema = z.object({
   favicon: z.string().max(500).optional(),
 });
 
+const navItemSchema = z.object({
+  id: z.string(),
+  label: z.string().max(100),
+  href: z.string().max(500),
+  enabled: z.boolean().optional(),
+  cta: z.boolean().optional(),
+});
+
+const navSchema = z.object({
+  items: z.array(navItemSchema),
+});
+
 export const cmsPayloadSchema = z.object({
   site: siteSchema.optional(),
+  nav: navSchema.optional(),
   hero: heroSchema.optional(),
   mission: missionSchema.optional(),
   about: aboutSchema.optional(),
