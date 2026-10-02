@@ -14,6 +14,26 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const cms = await getCmsData();
   const favicon = cms?.site?.favicon;
+  // Favicon accepts an image URL (/uploads/x.png) OR plain text/letter —
+  // a letter is rendered into an orange-circle SVG icon on the fly.
+  let faviconIcon: string | undefined;
+  const letterIcon = (ch: string) =>
+    `data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#FF6B00"/><text x="32" y="44" font-family="Arial,sans-serif" font-size="34" font-weight="bold" fill="#ffffff" text-anchor="middle">${ch}</text></svg>`
+    )}`;
+  try {
+    if (typeof favicon === 'string' && favicon) {
+      faviconIcon =
+        favicon.startsWith('/') || favicon.startsWith('http')
+          ? favicon
+          : letterIcon([...favicon][0]?.toUpperCase() ?? 'S');
+    } else {
+      // No favicon.ico file — default to the "S" letter icon.
+      faviconIcon = letterIcon('S');
+    }
+  } catch {
+    faviconIcon = undefined;
+  }
 
   return {
   title: "Sugih Energy - Energy for Indonesia",
@@ -63,7 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: "Pioneering responsible oil and natural gas resource exploration across prime Sumatra basins.",
     images: ["/og-image.jpg"],
   },
-  icons: favicon ? { icon: favicon } : undefined,
+  icons: faviconIcon ? { icon: faviconIcon } : undefined,
   };
 }
 

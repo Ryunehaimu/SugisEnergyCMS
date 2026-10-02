@@ -300,6 +300,9 @@ const siteSchema = z.object({
   logoText: z.string().max(100),
   logoImage: z.string().max(500).optional(),
   favicon: z.string().max(500).optional(),
+  // When true, visitors see an under-construction page instead of the site
+  maintenance: z.boolean().optional(),
+  maintenanceMessage: z.string().max(500).optional(),
 });
 
 const navItemSchema = z.object({
