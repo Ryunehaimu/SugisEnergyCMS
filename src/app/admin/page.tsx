@@ -4,7 +4,7 @@
 // schemas in src/lib/validations.ts on the server side.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Save, Image as ImageIcon, Video, Loader2, LogOut, Plus, Trash2, LayoutDashboard, Home, FileText, Settings, ChevronDown, ChevronRight, FolderOpen, X, Calendar, Clock, MapPin, Video as VideoIcon, Globe, Eye, Edit2, MoreVertical, TrendingUp, BarChart3, Monitor, Tablet, Smartphone, Activity, Search, Bell } from 'lucide-react';
+import { Save, Image as ImageIcon, Video, Loader2, LogOut, Plus, Trash2, LayoutDashboard, Home, FileText, Settings, ChevronDown, ChevronRight, FolderOpen, X, Calendar, Clock, MapPin, Video as VideoIcon, Globe, Eye, Edit2, TrendingUp, BarChart3, Monitor, Tablet, Smartphone, Activity, Search } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 
 // Friendly labels for the CMS section tabs shown in the sidebar.
@@ -12,6 +12,7 @@ const SECTION_LABELS: Record<string, string> = {
   dashboard: 'Dashboard Overview',
   media: 'Media Library',
   site: 'Site Identity',
+  nav: 'Navigation Menu',
   hero: 'Hero Section',
   mission: 'Mission Statement',
   about: 'About Preview',
@@ -41,14 +42,15 @@ const MENU_GROUPS = [
   {
     title: 'Global Settings',
     icon: Settings,
-    items: ['site', 'footer'],
+    items: ['site', 'nav', 'footer'],
   }
 ];
 
-// Default shape for newly added items in known list fields.
+// Default shape for newly added items in known list fields (fallback when
+// the list is empty — non-empty lists clone the union of their own fields).
 const ARRAY_ITEM_TEMPLATES: Record<string, Record<string, string>> = {
   cards: { id: '', title: '', description: '', icon: 'chart' },
-  stats: { id: '', label: '', value: '', description: '' },
+  stats: { id: '', label: '', value: '' },
   blocks: { id: '', number: '', name: '', status: '', description: '', details: '' },
   members: { id: '', name: '', title: '', description: '', image: '' },
   directors: { id: '', name: '', title: '', description: '', image: '' },
@@ -56,6 +58,25 @@ const ARRAY_ITEM_TEMPLATES: Record<string, Record<string, string>> = {
   participation: { name: '', percentage: '' },
   links: { id: '', label: '', href: '/' },
   announcements: { id: '', type: '', title: '', date: '', time: '', location: '', description: '', documentUrl: '', documentLabel: '', meetingType: 'offline', zoomLink: '', mapsLink: '' },
+};
+
+// Fields hidden from the editor entirely — internal or unused by the public site.
+const HIDDEN_KEYS = new Set(['id', 'visible']);
+const HIDDEN_PATHS = new Set([
+  'hero.video',      // hero video is managed via the uploaded file, not edited here
+  'about.image',     // About Preview does not render an image
+]);
+
+// Fields rendered as a strict dropdown — only these values are valid.
+const SELECT_OPTIONS: Record<string, string[]> = {
+  type: ['RUPS', 'RUPSLB', 'UNDANGAN RUPS', 'PENGUMUMAN RUPS', 'HASIL RUPS', 'PUBLIC EXPOSE', 'LAINNYA'],
+  status: ['EXPLORATION PHASE', 'APPRAISAL & COMMERCIAL', 'DEVELOPMENT', 'PRODUCTION'],
+};
+
+// Fields rendered as a text input with a dropdown of known-good suggestions
+// (datalist — still allows typing a new value).
+const DATALIST_OPTIONS: Record<string, string[]> = {
+  icon: ['chart', 'building', 'globe', 'shield', 'users'],
 };
 
 type FieldPath = (string | number)[];
@@ -67,6 +88,12 @@ type FieldContext = {
   removeListItem: (path: FieldPath) => void;
   openMediaSelector?: (path: FieldPath, isVideo: boolean) => void;
   openPreview?: (section: string) => void;
+  openEditItem?: (path: FieldPath) => void;
+  generatePdf?: (itemPath: FieldPath) => void;
+  generatingPath: string | null;
+  expandedKeys: Set<string>;
+  toggleItem: (pathKey: string) => void;
+  uploadingPath: string | null;
 };
 
 const prettyLabel = (key: string) =>
@@ -117,6 +144,19 @@ const smoothPath = (values: number[], w: number, h: number, pad = 4): string => 
   return d;
 };
 
+// Friendly page names for analytics display.
+const PATH_LABELS: Record<string, string> = {
+  '/': 'Home',
+  '/about': 'About Us',
+  '/assets': 'Exploration & Production',
+  '/board': 'Board & Governance',
+  '/foreword': 'Foreword',
+  '/investor': 'Investor Portal',
+  '/#contact': 'Contact',
+};
+
+const pathLabel = (p: string) => PATH_LABELS[p] ?? p;
+
 const timeAgo = (iso: string): string => {
   const s = (Date.now() - new Date(iso).getTime()) / 1000;
   if (s < 60) return 'just now';
@@ -164,45 +204,20 @@ const SECTION_TO_ROUTE: Record<string, string> = {
 // Route to show in the live preview iframe for a given CMS section.
 const getRouteForTab = (tab: string): string => SECTION_TO_ROUTE[tab] ?? '';
 
-// Get columns for table view based on array key
-const getTableColumns = (key: string): string[] => {
-  const columnMap: Record<string, string[]> = {
-    announcements: ['type', 'title', 'date', 'time', 'location', 'meetingType'],
-    links: ['label', 'href'],
-    stats: ['label', 'value', 'description'],
-    blocks: ['number', 'name', 'status', 'location'],
-    cards: ['title', 'description', 'icon'],
-    members: ['name', 'title'],
-    directors: ['name', 'title'],
-    commissioners: ['name', 'title'],
-    milestones: ['date', 'text'],
-    highlights: [],
-    participation: ['name', 'percentage'],
-  };
-  return columnMap[key] || [];
-};
+// (Table columns removed — list items are edited through the modal editor.)
 
-// Editable keys of array items (all scalar-ish fields except internal ids).
-const getEditableKeys = (items: any[]): string[] => {
-  const keys: string[] = [];
+// Blank template holding every field seen in the list (union of keys).
+const unionTemplate = (items: any[]): any => {
+  const out: any = {};
   items.forEach((item) => {
     if (item && typeof item === 'object' && !Array.isArray(item)) {
-      Object.keys(item).forEach((k) => {
-        if (k !== 'id' && !keys.includes(k)) keys.push(k);
+      Object.entries(item).forEach(([k, v]) => {
+        if (k === 'id' || !(k in out)) out[k] = v === null ? '' : createTemplateFrom(v);
       });
     }
   });
-  return keys;
+  return Object.keys(out).length ? out : null;
 };
-
-// True when every item is a flat object of scalar values — safe for table editing.
-const isScalarItems = (items: any[], keys: string[]) =>
-  items.length > 0 &&
-  items.every(
-    (item) =>
-      item && typeof item === 'object' && !Array.isArray(item) &&
-      keys.every((k) => item[k] === undefined || item[k] === null || typeof item[k] !== 'object')
-  );
 
 export default function AdminDashboard() {
   const { data: session } = useSession();
@@ -212,6 +227,32 @@ export default function AdminDashboard() {
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [message, setMessage] = useState('');
+  const [messageOk, setMessageOk] = useState(true);
+
+  // Item editor modal + collapsible rows + upload-in-progress tracking
+  const [editItem, setEditItem] = useState<FieldPath | null>(null);
+  const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
+  const [uploadingPath, setUploadingPath] = useState<string | null>(null);
+  const [generatingPath, setGeneratingPath] = useState<string | null>(null);
+  const [saveAlert, setSaveAlert] = useState<{ path: string; message: string }[] | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{ title: string; message: string; action: () => void; danger?: boolean } | null>(null);
+
+  const askConfirm = (title: string, message: string, action: () => void, danger = true) =>
+    setConfirmModal({ title, message, action, danger });
+
+  const notify = (text: string, ok = true) => {
+    setMessage(text);
+    setMessageOk(ok);
+    setTimeout(() => setMessage(''), 4000);
+  };
+
+  const toggleItem = (pathKey: string) => {
+    setExpandedKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(pathKey)) next.delete(pathKey); else next.add(pathKey);
+      return next;
+    });
+  };
   
   // Media selector state
   const [mediaSelectorState, setMediaSelectorState] = useState<{ isOpen: boolean; path: FieldPath | null; isVideo: boolean }>({ isOpen: false, path: null, isVideo: false });
@@ -344,17 +385,21 @@ export default function AdminDashboard() {
     if (activeTab === 'media') fetchMedia();
   }, [activeTab]);
 
-  const deleteMedia = async (name: string) => {
-    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
-    try {
-      await fetch('/api/upload', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name }),
-      });
-    } finally {
-      fetchMedia();
-    }
+  const deleteMedia = (name: string) => {
+    askConfirm('Delete File', `Delete "${name}"? This cannot be undone.`, async () => {
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name }),
+        });
+        notify(res.ok ? `Deleted ${name}` : `Failed to delete ${name}`, res.ok);
+      } catch {
+        notify(`Failed to delete ${name}`, false);
+      } finally {
+        fetchMedia();
+      }
+    });
   };
 
   const handleLibraryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -362,9 +407,19 @@ export default function AdminDashboard() {
     if (!file) return;
     const formData = new FormData();
     formData.append('file', file);
+    setUploadingPath('__library__');
     try {
-      await fetch('/api/upload', { method: 'POST', body: formData });
+      const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
+        notify(`Uploaded ${file.name}`);
+      } else {
+        notify(json.error || `Upload failed (${res.status})`, false);
+      }
+    } catch {
+      notify('Upload failed. Check your connection.', false);
     } finally {
+      setUploadingPath(null);
       e.target.value = '';
       fetchMedia();
     }
@@ -403,19 +458,23 @@ export default function AdminDashboard() {
         body: JSON.stringify(data),
       });
       if (res.ok) {
-        setMessage('Changes saved successfully!');
+        notify('Changes saved successfully!');
         if (livePreview) {
           await fetch('/api/draft', { method: 'DELETE' }).catch(() => {});
           setIframeVersion((v) => v + 1);
         }
       } else {
-        setMessage('Failed to save changes.');
+        const json = await res.json().catch(() => ({}));
+        if (res.status === 400 && Array.isArray(json.issues) && json.issues.length > 0) {
+          setSaveAlert(json.issues.slice(0, 10));
+        } else {
+          notify(json.error || 'Failed to save changes.', false);
+        }
       }
     } catch (err) {
-      setMessage('Error saving changes.');
+      notify('Error saving changes.', false);
     }
     setSaving(false);
-    setTimeout(() => setMessage(''), 3000);
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>, path: FieldPath) => {
@@ -424,19 +483,26 @@ export default function AdminDashboard() {
 
     const formData = new FormData();
     formData.append('file', file);
+    const pathKey = path.join('.');
 
+    setUploadingPath(pathKey);
     try {
       const res = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       });
-      const json = await res.json();
-      if (json.success) {
-        // Update data state with new URL
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.success) {
         setData(prev => setAtPath(prev, path, json.url));
+        notify(`Uploaded ${file.name}`);
+      } else {
+        notify(json.error || `Upload failed (${res.status})`, false);
       }
     } catch (err) {
-      console.error('Upload failed', err);
+      notify('Upload failed. Check your connection.', false);
+    } finally {
+      setUploadingPath(null);
+      e.target.value = '';
     }
   };
 
@@ -444,7 +510,35 @@ export default function AdminDashboard() {
     setData(prev => setAtPath(prev, path, value));
   };
 
+  // Generate the invitation PDF server-side from an announcement's data and
+  // fill its documentUrl — no manual file handling needed.
+  const generatePdf = async (itemPath: FieldPath) => {
+    const item = getAtPath(data, itemPath);
+    const pk = itemPath.join('.');
+    setGeneratingPath(pk);
+    try {
+      const res = await fetch('/api/announcement-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ announcement: item }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.url) {
+        setData(prev => setAtPath(prev, [...itemPath, 'documentUrl'], json.url));
+        notify('Invitation PDF generated — click Save Changes to publish the link.');
+      } else {
+        notify(json.error || 'PDF generation failed', false);
+      }
+    } catch {
+      notify('PDF generation failed. Check your connection.', false);
+    } finally {
+      setGeneratingPath(null);
+    }
+  };
+
   const addListItem = (path: FieldPath) => {
+    const existing = getAtPath(data, path);
+    const newIndex = Array.isArray(existing) ? existing.length : 0;
     setData(prev => {
       const parent = getAtPath(prev, path);
       if (!Array.isArray(parent)) return prev;
@@ -452,40 +546,45 @@ export default function AdminDashboard() {
       const key = String(path[path.length - 1]);
       let template: any;
 
-      if (key === 'milestones') {
-        if (path.includes('strategy')) {
-          template = { id: makeId(key), year: '', subtitle: '', title: '', description: '' };
-        } else {
-          template = { id: makeId(key), date: '', text: '' };
-        }
-      } else if (key === 'announcements') {
-        template = { id: makeId(key), type: '', title: '', date: '', time: '', location: '', description: '', documentUrl: '', documentLabel: '', meetingType: 'offline', zoomLink: '', mapsLink: '' };
+      // Clone the union of fields from existing items first — new entries get
+      // exactly the fields the list already uses (e.g. description, image).
+      const cloned = unionTemplate(parent);
+      if (cloned) {
+        template = cloned;
+      } else if (key === 'milestones') {
+        template = path.includes('strategy')
+          ? { id: makeId(key), year: '', subtitle: '', title: '', description: '' }
+          : { id: makeId(key), date: '', text: '' };
       } else if (ARRAY_ITEM_TEMPLATES[key]) {
         template = { ...ARRAY_ITEM_TEMPLATES[key] };
-        if ('id' in template) template.id = makeId(key);
-      } else if (parent.length > 0) {
-        // Copy the shape of the last item with blanked-out values.
-        template = createTemplateFrom(parent[parent.length - 1]);
-        if (template && typeof template === 'object' && !Array.isArray(template) && 'id' in template) {
-          template.id = makeId(key);
-        }
       } else {
-        // Unknown empty list — default to a plain text entry (paragraphs, highlights…).
         template = '';
+      }
+
+      if (template && typeof template === 'object' && !Array.isArray(template) && 'id' in template) {
+        template.id = makeId(key);
       }
 
       return setAtPath(prev, path, [...parent, template]);
     });
+    // Open the new item in the editor modal so it can be filled in right away
+    // (object items only — scalar lists edit inline).
+    const key = String(path[path.length - 1]);
+    const makesObject =
+      (Array.isArray(existing) && existing.some((it) => it && typeof it === 'object')) ||
+      (!existing?.length && (key === 'milestones' || !!ARRAY_ITEM_TEMPLATES[key]));
+    if (makesObject) setEditItem([...path, newIndex]);
   };
 
   const removeListItem = (path: FieldPath) => {
-    if (!window.confirm('Remove this item? Click "Save Changes" to persist the removal.')) return;
-    setData(prev => {
-      const parentPath = path.slice(0, -1);
-      const index = Number(path[path.length - 1]);
-      const parent = getAtPath(prev, parentPath);
-      if (!Array.isArray(parent)) return prev;
-      return setAtPath(prev, parentPath, parent.filter((_: any, i: number) => i !== index));
+    askConfirm('Remove Item', 'Remove this item? Click "Save Changes" afterwards to persist the removal.', () => {
+      setData(prev => {
+        const parentPath = path.slice(0, -1);
+        const index = Number(path[path.length - 1]);
+        const parent = getAtPath(prev, parentPath);
+        if (!Array.isArray(parent)) return prev;
+        return setAtPath(prev, parentPath, parent.filter((_: any, i: number) => i !== index));
+      });
     });
   };
 
@@ -522,21 +621,33 @@ export default function AdminDashboard() {
     return <div className="min-h-screen flex items-center justify-center bg-[#E9EDF6] text-gray-900"><Loader2 className="animate-spin w-8 h-8 text-primary" /></div>;
   }
 
-  const ctx: FieldContext = { updateField, handleUpload, addListItem, removeListItem, openMediaSelector, openPreview };
+  const ctx: FieldContext = { updateField, handleUpload, addListItem, removeListItem, openMediaSelector, openPreview, openEditItem: setEditItem, generatePdf, generatingPath, expandedKeys, toggleItem, uploadingPath };
   const emailInitial = (session?.user?.email?.[0] || 'A').toUpperCase();
 
-  const jumpToField = (result: { path: FieldPath; section: string }) => {
+  const jumpToField = (result: { path: FieldPath; section: string }, isError = false) => {
     setActiveTab(result.section);
     setSearchQuery('');
+    // Expand the collapsible row containing the field (e.g. members.2.title).
+    if (result.path.length >= 3 && typeof result.path[2] === 'number') {
+      const rowKey = result.path.slice(0, 3).join('.');
+      setExpandedKeys((prev) => new Set(prev).add(rowKey));
+    }
     // Wait for the section to render, then scroll + flash the target field.
     setTimeout(() => {
       const el = document.querySelector(`[data-field="${CSS.escape(result.path.join('.'))}"]`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('ring-2', 'ring-primary', 'rounded-xl');
-        setTimeout(() => el.classList.remove('ring-2', 'ring-primary', 'rounded-xl'), 2000);
+        el.classList.add('ring-2', isError ? 'ring-red-500' : 'ring-primary', 'rounded-xl');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-primary', 'ring-red-500', 'rounded-xl'), 3000);
       }
-    }, 120);
+    }, 150);
+  };
+
+  // Jump to a dotted issue path like "exploration.blocks.3.name".
+  const jumpToIssuePath = (pathStr: string) => {
+    const parts = pathStr.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p)) as FieldPath;
+    setSaveAlert(null);
+    jumpToField({ path: parts, section: String(parts[0]) }, true);
   };
 
   return (
@@ -616,7 +727,7 @@ export default function AdminDashboard() {
         {/* 🔒 SECURITY: Explicit sign-out to invalidate session */}
         <div className="mt-auto pt-4 border-t border-gray-100">
           <button
-            onClick={() => signOut({ callbackUrl: '/admin/login' })}
+            onClick={() => askConfirm('Sign Out', 'Are you sure you want to sign out?', () => signOut({ callbackUrl: '/admin/login' }), false)}
             className="w-full flex items-center gap-3 text-left px-4 py-3 rounded-2xl font-medium text-red-400 hover:bg-red-50 transition-colors"
           >
             <LogOut className="w-4 h-4" />
@@ -668,9 +779,6 @@ export default function AdminDashboard() {
               )}
             </div>
             <div className="flex items-center gap-3 ml-auto">
-              <button className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors">
-                <Bell className="w-4 h-4" />
-              </button>
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-orange-600 text-white flex items-center justify-center font-bold text-sm shadow-md shadow-primary/25">
                   {emailInitial}
@@ -680,6 +788,13 @@ export default function AdminDashboard() {
                   <p className="text-[11px] text-gray-400 leading-tight max-w-[160px] truncate">{session?.user?.email || ''}</p>
                 </div>
               </div>
+              <button
+                onClick={() => askConfirm('Sign Out', 'Are you sure you want to sign out?', () => signOut({ callbackUrl: '/admin/login' }), false)}
+                title="Sign out"
+                className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-red-50 hover:text-red-500 flex items-center justify-center text-gray-500 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
 
@@ -690,8 +805,12 @@ export default function AdminDashboard() {
             </div>
             <div className="flex items-center gap-4">
               {message && (
-                <div className="flex items-center gap-2 text-sm font-medium text-green-600 bg-green-50 px-4 py-2 rounded-full border border-green-200">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                <div className={`flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full border ${messageOk ? 'text-green-600 bg-green-50 border-green-200' : 'text-red-600 bg-red-50 border-red-200'}`}>
+                  {messageOk ? (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
+                  ) : (
+                    <X className="w-4 h-4" />
+                  )}
                   {message}
                 </div>
               )}
@@ -825,7 +944,7 @@ export default function AdminDashboard() {
                               <Eye className="w-4 h-4" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-sm font-semibold text-gray-800 truncate">{v.path}</p>
+                              <p className="text-sm font-semibold text-gray-800 truncate">{pathLabel(v.path)}</p>
                               <p className="text-[11px] text-gray-400">{timeAgo(v.createdAt)}</p>
                             </div>
                           </div>
@@ -856,7 +975,7 @@ export default function AdminDashboard() {
                         return (
                           <div key={p.path}>
                             <div className="flex justify-between text-sm mb-1.5">
-                              <span className="font-medium text-gray-700 truncate">{p.path}</span>
+                              <span className="font-medium text-gray-700 truncate">{pathLabel(p.path)}</span>
                               <span className="text-gray-500 font-semibold shrink-0 ml-2">{p.views} views</span>
                             </div>
                             <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -887,12 +1006,14 @@ export default function AdminDashboard() {
                 <div className="relative">
                   <input
                     type="file"
-                    accept="image/*,video/*,.pdf"
+                    accept="image/*,video/*"
                     onChange={handleLibraryUpload}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    disabled={uploadingPath === '__library__'}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
                   />
-                  <button className="flex items-center gap-2 bg-gradient-to-r from-primary to-orange-600 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-primary/25">
-                    <Plus className="w-4 h-4" /> Upload File
+                  <button disabled={uploadingPath === '__library__'} className="flex items-center gap-2 bg-gradient-to-r from-primary to-orange-600 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-lg shadow-primary/25 disabled:opacity-60">
+                    {uploadingPath === '__library__' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                    {uploadingPath === '__library__' ? 'Uploading…' : 'Upload File'}
                   </button>
                 </div>
               </div>
@@ -907,38 +1028,54 @@ export default function AdminDashboard() {
                   <p className="font-medium">No files uploaded yet.</p>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {mediaFiles.map((file) => (
-                    <div key={file.name} className="group relative aspect-video bg-gray-100 rounded-2xl overflow-hidden border border-gray-100">
-                      {file.type === 'video' ? (
-                        <video src={file.url} className="w-full h-full object-cover" />
-                      ) : file.type === 'document' ? (
-                        <div className="w-full h-full bg-blue-50 flex items-center justify-center">
-                          <FileText className="w-8 h-8 text-blue-500" />
-                        </div>
-                      ) : (
-                        <img src={file.url} alt={file.name} className="w-full h-full object-cover" />
-                      )}
-                      <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between gap-2">
-                        <p className="text-white text-[11px] font-medium truncate" title={file.name}>{file.name}</p>
-                        <div className="flex gap-1 shrink-0">
-                          <button
-                            onClick={() => { navigator.clipboard.writeText(file.url); setMessage('URL copied!'); setTimeout(() => setMessage(''), 2000); }}
-                            className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg text-white transition-colors"
-                            title="Copy URL"
-                          >
-                            <Globe className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => deleteMedia(file.name)}
-                            className="p-1.5 bg-red-500/80 hover:bg-red-500 rounded-lg text-white transition-colors"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                <div className="space-y-8">
+                  {([
+                    { title: 'Invitation Documents', files: mediaFiles.filter((f) => f.type === 'document') },
+                    { title: 'Pictures & Videos', files: mediaFiles.filter((f) => f.type !== 'document') },
+                  ] as const).map((group) => (
+                    group.files.length > 0 && (
+                      <div key={group.title}>
+                        <h4 className="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
+                          {group.title === 'Invitation Documents' ? <FileText className="w-4 h-4 text-blue-500" /> : <ImageIcon className="w-4 h-4 text-primary" />}
+                          {group.title}
+                          <span className="text-xs font-normal text-gray-400">({group.files.length})</span>
+                        </h4>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                          {group.files.map((file) => (
+                            <div key={file.name} className="group relative aspect-video bg-gray-100 rounded-2xl overflow-hidden border border-gray-100">
+                              {file.type === 'video' ? (
+                                <video src={file.url} className="w-full h-full object-cover" />
+                              ) : file.type === 'document' ? (
+                                <div className="w-full h-full bg-blue-50 flex items-center justify-center">
+                                  <FileText className="w-8 h-8 text-blue-500" />
+                                </div>
+                              ) : (
+                                <img src={file.url} alt={file.name} className="w-full h-full object-cover" />
+                              )}
+                              <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between gap-2">
+                                <p className="text-white text-[11px] font-medium truncate" title={file.name}>{file.name}</p>
+                                <div className="flex gap-1 shrink-0">
+                                  <button
+                                    onClick={() => { navigator.clipboard.writeText(file.url); notify('URL copied!'); }}
+                                    className="p-1.5 bg-white/20 hover:bg-white/40 rounded-lg text-white transition-colors"
+                                    title="Copy URL"
+                                  >
+                                    <Globe className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => deleteMedia(file.name)}
+                                    className="p-1.5 bg-red-500/80 hover:bg-red-500 rounded-lg text-white transition-colors"
+                                    title="Delete"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    </div>
+                    )
                   ))}
                 </div>
               )}
@@ -1078,6 +1215,111 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* Item Editor Modal */}
+      {editItem && data && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setEditItem(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-5 border-b border-gray-100 bg-gray-50">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">
+                  Edit {prettyLabel(String(editItem[editItem.length - 2] ?? 'Item'))}
+                </h3>
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Item {Number(editItem[editItem.length - 1]) + 1} — remember to Save Changes afterwards
+                </p>
+              </div>
+              <button
+                onClick={() => setEditItem(null)}
+                className="p-2 hover:bg-gray-200 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              {(() => {
+                const item = getAtPath(data, editItem);
+                return item && typeof item === 'object'
+                  ? renderFields(item, editItem, ctx)
+                  : <p className="text-sm text-gray-500">Item not found.</p>;
+              })()}
+            </div>
+            <div className="p-4 border-t border-gray-100 bg-white flex justify-end">
+              <button
+                onClick={() => setEditItem(null)}
+                className="px-6 py-2.5 bg-[#1B2559] hover:bg-[#141b3f] text-white font-medium rounded-lg transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Modal — delete / logout / destructive actions */}
+      {confirmModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setConfirmModal(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="p-6 text-center">
+              <div className={`w-14 h-14 rounded-full border flex items-center justify-center mx-auto mb-4 ${confirmModal.danger ? 'bg-red-50 border-red-100' : 'bg-amber-50 border-amber-100'}`}>
+                {confirmModal.danger ? <Trash2 className="w-6 h-6 text-red-500" /> : <LogOut className="w-6 h-6 text-amber-500" />}
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-1">{confirmModal.title}</h3>
+              <p className="text-sm text-gray-500 mb-6">{confirmModal.message}</p>
+              <div className="flex gap-3 justify-center">
+                <button
+                  onClick={() => setConfirmModal(null)}
+                  className="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors text-sm"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => { const a = confirmModal.action; setConfirmModal(null); a(); }}
+                  className={`px-5 py-2.5 font-medium rounded-lg transition-colors text-sm text-white ${confirmModal.danger ? 'bg-red-500 hover:bg-red-600' : 'bg-primary hover:bg-primary-dark'}`}
+                >
+                  {confirmModal.danger ? 'Yes, Delete' : 'Confirm'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Save-error Alert Modal */}
+      {saveAlert && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setSaveAlert(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="p-6 text-center">
+              <div className="w-14 h-14 rounded-full bg-red-50 border border-red-100 flex items-center justify-center mx-auto mb-4">
+                <X className="w-7 h-7 text-red-500" />
+              </div>
+              <h3 className="text-lg font-bold text-gray-900 mb-1">Save Failed</h3>
+              <p className="text-sm text-gray-500 mb-5">Some fields are missing or invalid. Click one to jump to it:</p>
+              <div className="max-h-60 overflow-y-auto space-y-2 text-left">
+                {saveAlert.map((issue, i) => (
+                  <button
+                    key={i}
+                    onClick={() => jumpToIssuePath(issue.path)}
+                    className="w-full flex items-start gap-3 p-3 rounded-xl border border-red-100 bg-red-50/50 hover:bg-red-50 transition-colors text-left"
+                  >
+                    <MapPin className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-gray-800 break-all">{issue.path}</p>
+                      <p className="text-xs text-red-500 mt-0.5">{issue.message}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => setSaveAlert(null)}
+                className="mt-5 px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Preview Modal */}
       {previewState.isOpen && previewState.section && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -1125,20 +1367,11 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
     const value = obj[key];
     const currentPath: FieldPath = [...path, key];
 
-    // Ignore internal ids for lists
-    if (key === 'id') return null;
+    // Hide internal/unused fields from the editor.
+    if (HIDDEN_KEYS.has(key) || HIDDEN_PATHS.has(currentPath.join('.'))) return null;
 
     if (Array.isArray(value)) {
-      // Prefer table view for known sections, and automatically for any list of
-      // flat scalar items with a manageable number of columns.
-      const editableKeys = getEditableKeys(value);
-      const mappedColumns = getTableColumns(key);
-      const columns = mappedColumns.length > 0 ? mappedColumns : editableKeys;
-      const useTableView =
-        columns.length > 0 &&
-        columns.length <= 6 &&
-        isScalarItems(value, editableKeys);
-
+      const isScalarList = value.every((it) => it === null || typeof it !== 'object');
       return (
         <div key={key} data-field={currentPath.join('.')} className="border-t border-gray-200 pt-8 mt-8 first:border-0 first:pt-0 first:mt-0">
           <div className="flex items-center justify-between mb-6">
@@ -1156,89 +1389,81 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
             </button>
           </div>
 
-          {useTableView && columns.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-200">
-                    {columns.map((col) => (
-                      <th key={col} className="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                        {prettyLabel(col)}
-                      </th>
-                    ))}
-                    <th className="text-right py-3 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {value.map((item, index) => {
-                    const itemPath: FieldPath = [...currentPath, index];
-                    return (
-                      <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                        {columns.map((col) => (
-                          <td key={col} className="py-3 px-4">
-                            <input
-                              type="text"
-                              value={item?.[col] ?? ''}
-                              onChange={(e) => ctx.updateField([...itemPath, col], e.target.value)}
-                              className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                            />
-                          </td>
-                        ))}
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              type="button"
-                              onClick={() => ctx.removeListItem(itemPath)}
-                              className="text-red-500 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors"
-                              title="Delete"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="space-y-6">
+          {isScalarList ? (
+            <div className="space-y-3">
               {value.map((item, index) => {
                 const itemPath: FieldPath = [...currentPath, index];
+                return (
+                  <div key={index} className="flex items-center gap-3">
+                    <input
+                      type="text"
+                      value={item ?? ''}
+                      onChange={(e) => ctx.updateField(itemPath, e.target.value)}
+                      className="flex-1 bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => ctx.removeListItem(itemPath)}
+                      className="text-red-500 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors shrink-0"
+                      title="Remove"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {value.map((item, index) => {
+                const itemPath: FieldPath = [...currentPath, index];
+                const pk = itemPath.join('.');
+                const open = ctx.expandedKeys.has(pk);
                 const title = getItemTitle(item);
                 return (
-                  <div key={index} className="bg-gradient-to-br from-gray-50 to-white border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow">
-                    <div className="flex items-center justify-between mb-6 gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
-                          {index + 1}
-                        </div>
-                        <span className="text-sm font-semibold text-gray-700 truncate max-w-md">
-                          {title || `Item ${index + 1}`}
-                        </span>
-                      </div>
+                  <div key={index} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                    <div className="flex items-center gap-3 px-4 py-3">
                       <button
                         type="button"
-                        onClick={() => ctx.removeListItem(itemPath)}
-                        className="text-red-500 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors shrink-0"
-                        title="Remove this item"
+                        onClick={() => ctx.toggleItem(pk)}
+                        className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors shrink-0"
+                        title={open ? 'Collapse' : 'Expand'}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        {open ? <ChevronDown className="w-4 h-4 text-gray-500" /> : <ChevronRight className="w-4 h-4 text-gray-500" />}
                       </button>
+                      <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                        {index + 1}
+                      </div>
+                      <span className="text-sm font-semibold text-gray-700 truncate flex-1">
+                        {title || `Item ${index + 1}`}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => ctx.openEditItem?.(itemPath)}
+                          className="flex items-center gap-1.5 text-xs font-medium text-primary hover:bg-primary/10 px-3 py-1.5 rounded-lg transition-colors"
+                          title="Edit in modal"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => ctx.removeListItem(itemPath)}
+                          className="text-red-500 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors"
+                          title="Remove this item"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
-                    {typeof item === 'object' && item !== null
-                      ? renderFields(item, itemPath, ctx)
-                      : (
-                        <input
-                          type="text"
-                          value={item ?? ''}
-                          onChange={(e) => ctx.updateField(itemPath, e.target.value)}
-                          className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
-                        />
-                      )}
+                    {open && (
+                      <div className="border-t border-gray-100 px-5 py-4 bg-gray-50/50">
+                        {typeof item === 'object' && item !== null
+                          ? renderFields(item, itemPath, ctx)
+                          : null}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -1278,11 +1503,14 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
                     type="file"
                     accept={isVideo ? "video/*" : "image/*"}
                     onChange={(e) => ctx.handleUpload(e, currentPath)}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    disabled={ctx.uploadingPath === currentPath.join('.')}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
                   />
-                  <button type="button" className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm transition-colors">
-                    {isVideo ? <Video className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
-                    Upload New
+                  <button type="button" disabled={ctx.uploadingPath === currentPath.join('.')} className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-60">
+                    {ctx.uploadingPath === currentPath.join('.')
+                      ? <Loader2 className="w-4 h-4 animate-spin" />
+                      : isVideo ? <Video className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
+                    {ctx.uploadingPath === currentPath.join('.') ? 'Uploading…' : 'Upload New'}
                   </button>
                 </div>
                 <button 
@@ -1310,7 +1538,42 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
       );
     }
 
-    // Document fields (PDF) - specifically for documentUrl in announcements
+    // Document fields (PDF) - documentUrl inside announcements auto-generates
+    // the invitation letter server-side; no manual file input needed.
+    if (key === 'documentUrl' && currentPath.includes('announcements')) {
+      const itemPath = currentPath.slice(0, -1);
+      const busy = ctx.generatingPath === itemPath.join('.');
+      return (
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
+          <label className="block text-sm font-bold text-gray-700 mb-2">Invitation Document</label>
+          <div className="flex items-center gap-3 p-4 bg-orange-50/60 border border-orange-100 rounded-xl">
+            <button
+              type="button"
+              onClick={() => ctx.generatePdf?.(itemPath)}
+              disabled={busy}
+              className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-4 py-2.5 rounded-lg font-medium text-sm transition-colors disabled:opacity-60 shrink-0"
+            >
+              {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+              {busy ? 'Generating…' : 'Generate Invitation PDF'}
+            </button>
+            {value ? (
+              <a
+                href={value}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary text-sm hover:underline flex items-center gap-1.5 min-w-0"
+              >
+                <FileText className="w-4 h-4 shrink-0" />
+                <span className="truncate">{String(value).split('/').pop()}</span>
+              </a>
+            ) : (
+              <span className="text-xs text-gray-400">No document yet — generate one from the event details above.</span>
+            )}
+          </div>
+        </div>
+      );
+    }
+
     if (key === 'documentUrl') {
       return (
         <div key={key} data-field={currentPath.join('.')} className="mb-6">
@@ -1330,11 +1593,12 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
                     type="file"
                     accept=".pdf"
                     onChange={(e) => ctx.handleUpload(e, currentPath)}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    disabled={ctx.uploadingPath === currentPath.join('.')}
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
                   />
-                  <button type="button" className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm transition-colors">
-                    <FileText className="w-4 h-4" />
-                    Upload PDF
+                  <button type="button" disabled={ctx.uploadingPath === currentPath.join('.')} className="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-medium text-sm transition-colors disabled:opacity-60">
+                    {ctx.uploadingPath === currentPath.join('.') ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+                    {ctx.uploadingPath === currentPath.join('.') ? 'Uploading…' : 'Upload PDF'}
                   </button>
                 </div>
                 <button 
@@ -1399,75 +1663,139 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
       );
     }
 
-    // Meeting type (online/offline) - for RUPS
+    // Meeting type (online/offline) — dropdown picker
     if (key === 'meetingType') {
       return (
         <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
-          <div className="flex gap-4">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={`meetingType-${currentPath.join('-')}`}
-                value="offline"
-                checked={value === 'offline' || !value}
-                onChange={(e) => ctx.updateField(currentPath, e.target.value)}
-                className="w-4 h-4 text-primary focus:ring-primary"
-              />
-              <span className="text-sm text-gray-700">Offline (In-Person)</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="radio"
-                name={`meetingType-${currentPath.join('-')}`}
-                value="online"
-                checked={value === 'online'}
-                onChange={(e) => ctx.updateField(currentPath, e.target.value)}
-                className="w-4 h-4 text-primary focus:ring-primary"
-              />
-              <span className="text-sm text-gray-700">Online (Virtual)</span>
-            </label>
+          <select
+            value={value || 'offline'}
+            onChange={(e) => ctx.updateField(currentPath, e.target.value)}
+            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+          >
+            <option value="offline">Offline (In-Person)</option>
+            <option value="online">Online (Virtual)</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+        </div>
+      );
+    }
+
+    // Percentage fields — digits/%/* only, with % suffix hint
+    if (key === 'percentage') {
+      return (
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
+          <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
+          <div className="relative">
+            <input
+              type="text"
+              inputMode="decimal"
+              pattern="[0-9.%*]+"
+              value={value ?? ''}
+              onChange={(e) => {
+                const v = e.target.value.replace(/[^0-9.%*]/g, '');
+                ctx.updateField(currentPath, v);
+              }}
+              placeholder="e.g. 51%"
+              className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 pr-10 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+            />
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">%</span>
           </div>
         </div>
       );
     }
 
-    // Zoom link field
-    if (key === 'zoomLink') {
+    // Block numbering ("01", "02"…) — digits only
+    if (key === 'number') {
       return (
         <div key={key} data-field={currentPath.join('.')} className="mb-6">
-          <label className="block text-sm font-bold text-gray-700 mb-2">
-            <VideoIcon className="w-4 h-4 inline mr-1" />
-            {prettyLabel(key)}
-          </label>
+          <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
           <input
-            type="url"
+            type="text"
+            inputMode="numeric"
             value={value ?? ''}
-            onChange={(e) => ctx.updateField(currentPath, e.target.value)}
-            placeholder="https://zoom.us/j/..."
+            onChange={(e) => ctx.updateField(currentPath, e.target.value.replace(/[^0-9]/g, ''))}
+            placeholder="e.g. 04"
             className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
           />
-          <p className="text-xs text-gray-500 mt-1">Enter Zoom meeting link for online meetings</p>
         </div>
       );
     }
 
-    // Maps link field
-    if (key === 'mapsLink') {
+    // Year fields — numeric picker
+    if (key === 'year') {
+      return (
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
+          <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
+          <input
+            type="number"
+            min={1900}
+            max={2100}
+            step={1}
+            value={value ?? ''}
+            onChange={(e) => ctx.updateField(currentPath, e.target.value)}
+            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+          />
+        </div>
+      );
+    }
+
+    // URL-ish fields — link inputs
+    if (/link$|url$|^href$/i.test(key) && key !== 'documentUrl') {
       return (
         <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">
-            <MapPin className="w-4 h-4 inline mr-1" />
+            {/zoom/i.test(key) && <VideoIcon className="w-4 h-4 inline mr-1" />}
+            {/maps/i.test(key) && <MapPin className="w-4 h-4 inline mr-1" />}
             {prettyLabel(key)}
           </label>
           <input
             type="url"
             value={value ?? ''}
             onChange={(e) => ctx.updateField(currentPath, e.target.value)}
-            placeholder="https://maps.google.com/..."
+            placeholder={/zoom/i.test(key) ? 'https://zoom.us/j/...' : /maps/i.test(key) ? 'https://maps.google.com/...' : 'https://...'}
             className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
           />
-          <p className="text-xs text-gray-500 mt-1">Enter Google Maps link for offline meeting location</p>
+        </div>
+      );
+    }
+
+    // Fields with a fixed vocabulary — strict dropdown picker
+    if (SELECT_OPTIONS[key]) {
+      const opts = SELECT_OPTIONS[key];
+      const current = value ?? '';
+      return (
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
+          <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
+          <select
+            value={current}
+            onChange={(e) => ctx.updateField(currentPath, e.target.value)}
+            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+          >
+            <option value="" disabled>— Select —</option>
+            {opts.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+            {current && !opts.includes(current) && <option value={current}>{current}</option>}
+          </select>
+        </div>
+      );
+    }
+
+    // Fields with a fixed vocabulary — free text + dropdown suggestions
+    if (DATALIST_OPTIONS[key]) {
+      const listId = `dl-${currentPath.join('-')}`;
+      return (
+        <div key={key} data-field={currentPath.join('.')} className="mb-6">
+          <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
+          <input
+            type="text"
+            list={listId}
+            value={value ?? ''}
+            onChange={(e) => ctx.updateField(currentPath, e.target.value)}
+            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+          />
+          <datalist id={listId}>
+            {DATALIST_OPTIONS[key].map((opt) => <option key={opt} value={opt} />)}
+          </datalist>
         </div>
       );
     }

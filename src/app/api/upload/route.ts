@@ -10,7 +10,13 @@ const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.svg', '.
 
 export async function POST(request: NextRequest) {
   return apiHandler(request, async () => {
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      // Oversized/malformed bodies throw before we can validate — report plainly.
+      return NextResponse.json({ error: 'File too large or upload interrupted (10MB max).' }, { status: 413 });
+    }
     const file = formData.get('file') as File | null;
 
     if (!file) {
@@ -38,7 +44,12 @@ export async function POST(request: NextRequest) {
     const safeName = path.basename(originalName).replace(/[^a-z0-9._-]/g, '_');
     const uniqueFilename = `${Date.now()}-${Math.round(Math.random() * 1e9)}-${safeName}`;
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    let buffer: Buffer;
+    try {
+      buffer = Buffer.from(await file.arrayBuffer());
+    } catch {
+      return NextResponse.json({ error: 'Could not read the uploaded file.' }, { status: 400 });
+    }
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');
 
     try {

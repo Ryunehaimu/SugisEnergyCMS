@@ -36,12 +36,21 @@ function LoginContent() {
       });
 
       if (result?.error) {
-        // 🔒 SECURITY: Generic error — no info on whether email or password was wrong
-        setError('Invalid email or password.');
+        if (result.code === 'user_not_found') {
+          setError('Email tidak terdaftar. Periksa kembali email Anda.');
+        } else if (result.code === 'wrong_password') {
+          setError('Password salah. Silakan coba lagi.');
+        } else {
+          setError('Invalid email or password.');
+        }
       } else {
         router.push(callbackUrl);
         router.refresh();
       }
+    } catch {
+      // signIn throws (e.g. fetch fails on an untrusted host) instead of
+      // returning an error object — surface it instead of failing silently.
+      setError('Tidak bisa terhubung ke server auth. Coba lagi.');
     } finally {
       setIsLoading(false);
     }

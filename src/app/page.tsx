@@ -176,8 +176,11 @@ export default async function Home() {
         <section id="exploration" className="py-16 md:py-24 bg-white text-gray-900 border-t border-gray-100">
           <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6">
             <div className="grid lg:grid-cols-2 gap-8 md:gap-16 items-start">
-              <div className="order-2 lg:order-1 relative rounded-3xl overflow-hidden shadow-2xl h-full min-h-[400px] md:min-h-[600px] bg-gray-100">
+              <div className="order-2 lg:order-1 relative rounded-3xl overflow-hidden shadow-2xl self-stretch min-h-[400px] md:min-h-[600px] bg-gray-100">
                 <div className="absolute inset-0">
+                  {cms.exploration.image ? (
+                    <img src={cms.exploration.image} alt="Asset portfolio" className="absolute inset-0 w-full h-full object-cover object-center scale-105" />
+                  ) : (
                    <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
                      <svg viewBox="0 0 400 300" className="w-full h-full opacity-10">
                        <rect width="400" height="300" fill="#e5e7eb"/>
@@ -186,6 +189,7 @@ export default async function Home() {
                        <rect x="160" y="86" width="28" height="8" fill="#6b7280"/>
                      </svg>
                    </div>
+                  )}
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
                   <span className="bg-[#FF6B00] text-white text-[8px] md:text-[9px] font-bold tracking-widest px-2 md:px-3 py-1 md:py-1.5 rounded-sm inline-block mb-2 md:mb-4 uppercase">ACTIVE BASIN</span>
