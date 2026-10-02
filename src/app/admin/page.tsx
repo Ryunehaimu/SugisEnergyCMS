@@ -61,11 +61,18 @@ const ARRAY_ITEM_TEMPLATES: Record<string, Record<string, string>> = {
 };
 
 // Fields hidden from the editor entirely — internal or unused by the public site.
-const HIDDEN_KEYS = new Set(['id', 'visible']);
+const HIDDEN_KEYS = new Set(['id']);
 const HIDDEN_PATHS = new Set([
   'hero.video',      // hero video is managed via the uploaded file, not edited here
   'about.image',     // About Preview does not render an image
   'site.maintenance', // toggled from the Dashboard switch instead
+  'site.visible',
+  // `visible` is only honored by homepage sections, footer and investor page —
+  // hide it on sub-pages where toggling would do nothing.
+  'aboutPage.visible',
+  'assetsPage.visible',
+  'boardPage.visible',
+  'forewordPage.visible',
 ]);
 
 // Fields rendered as a strict dropdown — only these values are valid.
