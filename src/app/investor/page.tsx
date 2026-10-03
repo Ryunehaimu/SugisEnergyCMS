@@ -90,6 +90,12 @@ export default async function InvestorPage() {
                           )}
                         </div>
 
+                        {featured.meetingType && (
+                          <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-6 md:mb-8 ${featured.meetingType === 'online' ? 'bg-blue-100 text-blue-700 border border-blue-200' : featured.meetingType === 'hybrid' ? 'bg-amber-100 text-amber-700 border border-amber-200' : 'bg-green-100 text-green-700 border border-green-200'}`}>
+                            {featured.meetingType === 'online' ? 'Online Meeting' : featured.meetingType === 'hybrid' ? 'Hybrid Meeting' : 'Offline Meeting'}
+                          </div>
+                        )}
+
                         <p className="text-gray-600 leading-relaxed max-w-xl mx-auto mb-8 md:mb-10 text-sm md:text-base">
                           {featured.description}
                         </p>
@@ -106,12 +112,12 @@ export default async function InvestorPage() {
                               {featured.documentLabel || 'Download Document'}
                             </a>
                           )}
-                          {featured.meetingType === 'online' && featured.zoomLink && (
+                          {(featured.meetingType === 'online' || featured.meetingType === 'hybrid') && featured.zoomLink && (
                             <a href={featured.zoomLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white px-6 md:px-8 py-3 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-blue-500/25">
                               Join Zoom
                             </a>
                           )}
-                          {featured.meetingType === 'offline' && featured.mapsLink && (
+                          {(featured.meetingType === 'offline' || featured.meetingType === 'hybrid') && featured.mapsLink && (
                             <a href={featured.mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 md:px-8 py-3 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-green-500/25">
                               View Location
                             </a>
@@ -126,16 +132,21 @@ export default async function InvestorPage() {
                   {rest.map((announcement: { id: string; type: string; title: string; date: string; time?: string; location?: string; description: string; documentUrl?: string; documentLabel?: string; meetingType?: string; zoomLink?: string; mapsLink?: string }) => (
                 <div key={announcement.id} className="bg-white/[0.03] border border-white/5 rounded-2xl p-4 md:p-6 lg:p-8 hover:border-primary/30 transition-all">
                   <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-6">
-                    <div className="shrink-0">
-                      <div className="bg-primary/10 border border-primary/20 rounded-xl px-3 md:px-4 py-1.5 md:py-2 mb-3 md:mb-0 inline-block">
+                    <div className="shrink-0 flex flex-col items-start gap-2">
+                      <div className="bg-primary/10 border border-primary/20 rounded-xl px-3 md:px-4 py-1.5 md:py-2">
                         <span className="text-primary font-bold text-[10px] md:text-xs uppercase tracking-wider">{announcement.type}</span>
                       </div>
                       {announcement.meetingType && (
-                        <div className={`mt-2 md:mt-3 inline-flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1 rounded-full text-[9px] md:text-xs font-medium ${announcement.meetingType === 'online' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-green-500/10 text-green-400 border border-green-500/20'}`}>
+                        <div className={`inline-flex items-center gap-1.5 md:gap-2 px-2 md:px-3 py-1 rounded-full text-[9px] md:text-xs font-medium ${announcement.meetingType === 'online' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : announcement.meetingType === 'hybrid' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-green-500/10 text-green-400 border border-green-500/20'}`}>
                           {announcement.meetingType === 'online' ? (
                             <>
                               <svg className="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
                               ONLINE
+                            </>
+                          ) : announcement.meetingType === 'hybrid' ? (
+                            <>
+                              <svg className="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                              HYBRID
                             </>
                           ) : (
                             <>
@@ -180,7 +191,7 @@ export default async function InvestorPage() {
                             {announcement.documentLabel || 'Download Document'}
                           </a>
                         )}
-                        {announcement.meetingType === 'online' && announcement.zoomLink && (
+                        {(announcement.meetingType === 'online' || announcement.meetingType === 'hybrid') && announcement.zoomLink && (
                           <a
                             href={announcement.zoomLink}
                             target="_blank"
@@ -191,7 +202,7 @@ export default async function InvestorPage() {
                             Join Zoom
                           </a>
                         )}
-                        {announcement.meetingType === 'offline' && announcement.mapsLink && (
+                        {(announcement.meetingType === 'offline' || announcement.meetingType === 'hybrid') && announcement.mapsLink && (
                           <a
                             href={announcement.mapsLink}
                             target="_blank"

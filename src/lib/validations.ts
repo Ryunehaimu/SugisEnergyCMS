@@ -129,6 +129,7 @@ const assetBlockSchema = z.object({
   id: z.string(),
   name: z.string().max(200),
   location: z.string().max(200),
+  color: z.string().max(20).optional(),
   description: z.string().max(8000),
   highlights: z.array(z.string().max(1000)),
   participation: z.array(z.object({
@@ -250,7 +251,7 @@ const investorAnnouncementSchema = z.object({
   description: z.string().max(5000),
   documentUrl: z.string().max(500).optional(),
   documentLabel: z.string().max(100).optional(),
-  meetingType: z.enum(['offline', 'online']).optional(),
+  meetingType: z.enum(['offline', 'online', 'hybrid']).optional(),
   zoomLink: z.string().max(500).optional(),
   mapsLink: z.string().max(500).optional(),
 });
@@ -290,6 +291,7 @@ const footerSchema = z.object({
     emailPlaceholder: z.string().max(200),
     messagePlaceholder: z.string().max(500),
     button: z.string().max(100),
+    recipientEmail: z.string().max(200).optional(),
   }).optional(),
   copyright: z.string().max(500),
 });

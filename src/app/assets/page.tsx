@@ -10,16 +10,28 @@ export const metadata: Metadata = {
 // CMS content lives in the database — render at request time.
 export const dynamic = 'force-dynamic';
 
+// Badge color classes by color name (CMS-selectable) or legacy block id.
+const BADGE_COLORS: Record<string, string> = {
+  green: 'bg-green-500/10 text-green-400 border-green-500/20',
+  blue: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+  amber: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  red: 'bg-red-500/10 text-red-400 border-red-500/20',
+  purple: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+  cyan: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+  gray: 'bg-white/5 text-gray-400 border-white/10',
+};
+
 const statusColor: Record<string, string> = {
-  lemang: 'bg-green-500/10 text-green-400 border-green-500/20',
-  kalyani: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  'selat-panjang': 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+  lemang: BADGE_COLORS.green,
+  kalyani: BADGE_COLORS.blue,
+  'selat-panjang': BADGE_COLORS.amber,
 };
 
 interface AssetBlock {
   id: string;
   name: string;
   location: string;
+  color?: string;
   description: string;
   highlights: string[];
   participation: { name: string; percentage: string }[];
@@ -73,7 +85,7 @@ export default async function AssetsPage() {
             <div className="grid lg:grid-cols-5 gap-8 md:gap-16">
               {/* Left */}
               <div className="lg:col-span-2">
-                <div className={`inline-flex items-center gap-2 border rounded-full px-3 md:px-4 py-1 md:py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-4 md:mb-6 ${statusColor[block.id] ?? 'bg-white/5 text-gray-400 border-white/10'}`}>
+                <div className={`inline-flex items-center gap-2 border rounded-full px-3 md:px-4 py-1 md:py-1.5 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-4 md:mb-6 ${BADGE_COLORS[block.color ?? ''] ?? statusColor[block.id] ?? BADGE_COLORS.gray}`}>
                   <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
                   {block.name.toUpperCase()}
                 </div>

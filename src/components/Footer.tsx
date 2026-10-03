@@ -1,8 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 
 export default function Footer({ cms }: { cms: any }) {
+  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [sent, setSent] = useState(false);
   const footer = cms?.footer;
   if (!footer || footer.visible === false) return null;
 
@@ -59,22 +62,47 @@ export default function Footer({ cms }: { cms: any }) {
             <h5 className="text-white font-bold mb-2 text-lg md:text-xl tracking-tight">{form.title || 'Institutional Investor Inquiries'}</h5>
             <p className="mb-5 md:mb-8 leading-relaxed text-gray-400 text-[11px] md:text-[13px]">{form.description}</p>
 
-            <form className="space-y-4 md:space-y-5">
+            <form
+              className="space-y-4 md:space-y-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const to = (form.recipientEmail || 'info@sugihenergy.com').trim();
+                const subject = encodeURIComponent(`Investor Inquiry — ${formData.name || 'Website Visitor'}`);
+                const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`);
+                setSent(true);
+                window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+              }}
+            >
               <div>
                 <label className="block text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">FULL NAME</label>
-                <input type="text" placeholder={form.namePlaceholder || 'e.g. Ir. Budi Santoso'} className="w-full bg-[#121212] border border-white/5 rounded-lg px-3 md:px-4 py-2 md:py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#FF6B00]/50 transition-colors text-xs md:text-sm" />
+                <input type="text" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder={form.namePlaceholder || 'e.g. Ir. Budi Santoso'} className="w-full bg-[#121212] border border-white/5 rounded-lg px-3 md:px-4 py-2 md:py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#FF6B00]/50 transition-colors text-xs md:text-sm" />
               </div>
               <div>
                 <label className="block text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">EMAIL ADDRESS</label>
-                <input type="email" placeholder={form.emailPlaceholder || 'budi.santoso@organization.com'} className="w-full bg-[#121212] border border-white/5 rounded-lg px-3 md:px-4 py-2 md:py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#FF6B00]/50 transition-colors text-xs md:text-sm" />
+                <input type="email" required value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder={form.emailPlaceholder || 'budi.santoso@organization.com'} className="w-full bg-[#121212] border border-white/5 rounded-lg px-3 md:px-4 py-2 md:py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#FF6B00]/50 transition-colors text-xs md:text-sm" />
               </div>
               <div>
                 <label className="block text-[9px] md:text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">NATURE OF INQUIRY</label>
-                <textarea placeholder={form.messagePlaceholder || 'Specify your request regarding Sumatra assets, financial reports, or governance...'} rows={3} className="w-full bg-[#121212] border border-white/5 rounded-lg px-3 md:px-4 py-2 md:py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#FF6B00]/50 transition-colors resize-none text-xs md:text-sm"></textarea>
+                <textarea required value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} placeholder={form.messagePlaceholder || 'Specify your request regarding Sumatra assets, financial reports, or governance...'} rows={3} className="w-full bg-[#121212] border border-white/5 rounded-lg px-3 md:px-4 py-2 md:py-3 text-white placeholder-gray-600 focus:outline-none focus:border-[#FF6B00]/50 transition-colors resize-none text-xs md:text-sm"></textarea>
               </div>
-              <button type="button" className="w-full bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white font-bold text-xs md:text-sm tracking-wider uppercase py-2 md:py-3 rounded-lg transition-colors mt-2 shadow-lg shadow-[#FF6B00]/20">
+              <button type="submit" className="w-full bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white font-bold text-xs md:text-sm tracking-wider uppercase py-2 md:py-3 rounded-lg transition-colors mt-2 shadow-lg shadow-[#FF6B00]/20">
                 {form.button || 'SEND MESSAGE'}
               </button>
+              {sent && (
+                <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3 md:p-4 text-[11px] md:text-xs text-green-400 space-y-2">
+                  <p className="font-bold">Message ready — if your email app didn't open, send it manually to:</p>
+                  <p className="text-white font-mono break-all">{form.recipientEmail || 'info@sugihenergy.com'}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`);
+                    }}
+                    className="underline hover:text-white transition-colors"
+                  >
+                    Copy message text
+                  </button>
+                </div>
+              )}
             </form>
           </div>
         </div>

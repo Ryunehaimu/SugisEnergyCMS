@@ -79,6 +79,7 @@ const HIDDEN_PATHS = new Set([
 const SELECT_OPTIONS: Record<string, string[]> = {
   type: ['RUPS', 'RUPSLB', 'UNDANGAN RUPS', 'PENGUMUMAN RUPS', 'HASIL RUPS', 'PUBLIC EXPOSE', 'LAINNYA'],
   status: ['EXPLORATION PHASE', 'APPRAISAL & COMMERCIAL', 'DEVELOPMENT', 'PRODUCTION'],
+  color: ['green', 'blue', 'amber', 'red', 'purple', 'cyan', 'gray'],
 };
 
 // Fields rendered as a text input with a dropdown of known-good suggestions
@@ -209,6 +210,24 @@ const SECTION_TO_ROUTE: Record<string, string> = {
 const getRouteForTab = (tab: string): string => SECTION_TO_ROUTE[tab] ?? '';
 
 // (Table columns removed — list items are edited through the modal editor.)
+
+// Extra fields added to new items even when existing rows lack them (keyed by full path).
+const EXTRA_ITEM_FIELDS: Record<string, Record<string, string>> = {
+  'assetsPage.blocks': { color: 'gray' },  // applied to each item of the list
+  'footer.form': { recipientEmail: 'info@sugihenergy.com' },  // applied to the object itself
+};
+
+// Inject known-but-missing fields (e.g. color on old rows) into a displayed item copy.
+const withExtras = (item: any, parentPath: string): any => {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+  const extras = EXTRA_ITEM_FIELDS[parentPath];
+  if (!extras) return item;
+  const view = { ...item };
+  for (const [k, v] of Object.entries(extras)) {
+    if (!(k in view)) view[k] = v;
+  }
+  return view;
+};
 
 // Blank template holding every field seen in the list (union of keys).
 const unionTemplate = (items: any[]): any => {
@@ -585,6 +604,13 @@ export default function AdminDashboard() {
         template = { ...ARRAY_ITEM_TEMPLATES[key] };
       } else {
         template = '';
+      }
+
+      const extras = EXTRA_ITEM_FIELDS[path.join('.')];
+      if (extras && template && typeof template === 'object' && !Array.isArray(template)) {
+        for (const [k, v] of Object.entries(extras)) {
+          if (!(k in template)) template[k] = v;
+        }
       }
 
       if (template && typeof template === 'object' && !Array.isArray(template) && 'id' in template) {
@@ -1283,8 +1309,9 @@ export default function AdminDashboard() {
             <div className="flex-1 overflow-y-auto p-6">
               {(() => {
                 const item = getAtPath(data, editItem);
-                return item && typeof item === 'object'
-                  ? renderFields(item, editItem, ctx)
+                const view = withExtras(item, editItem.slice(0, -1).join('.'));
+                return view && typeof view === 'object'
+                  ? renderFields(view, editItem, ctx)
                   : <p className="text-sm text-gray-500">Item not found.</p>;
               })()}
             </div>
@@ -1371,6 +1398,8 @@ export default function AdminDashboard() {
 
 function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
   if (!obj) return null;
+  // Merge in known fields missing from stored data (e.g. newly added settings).
+  obj = withExtras(obj, path.join('.'));
 
   return Object.keys(obj).map(key => {
     const value = obj[key];
@@ -1469,7 +1498,7 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
                     {open && (
                       <div className="border-t border-gray-100 px-5 py-4 bg-gray-50/50">
                         {typeof item === 'object' && item !== null
-                          ? renderFields(item, itemPath, ctx)
+                          ? renderFields(withExtras(item, currentPath.join('.')), itemPath, ctx)
                           : null}
                       </div>
                     )}
