@@ -207,7 +207,8 @@
             "percentage": "49%"
           }
         ],
-        "note": "*Operator"
+        "note": "*Operator",
+        "color": "green"
       },
       {
         "id": "kalyani",
@@ -225,7 +226,8 @@
             "percentage": "15%"
           }
         ],
-        "note": "*Operator"
+        "note": "*Operator",
+        "color": "blue"
       },
       {
         "id": "selat-panjang",
@@ -239,7 +241,8 @@
             "percentage": "100%*"
           }
         ],
-        "note": "*Operator"
+        "note": "*Operator",
+        "color": "amber"
       }
     ],
     "cta": {
@@ -494,7 +497,8 @@
       "namePlaceholder": "e.g. Ir. Budi Santoso",
       "emailPlaceholder": "budi.santoso@organization.com",
       "messagePlaceholder": "Specify your request regarding Sumatra assets, financial reports, or governance...",
-      "button": "SEND MESSAGE"
+      "button": "SEND MESSAGE",
+      "recipientEmail": "info@sugihenergy.com"
     },
     "copyright": "© 2024 PT Sugih Energy Tbk. All rights reserved. Registered with the Financial Services Authority (OJK)."
   },
