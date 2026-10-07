@@ -1,4 +1,5 @@
 import { getCmsData } from '@/lib/cms';
+import RichText from '@/components/RichText';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -53,9 +54,7 @@ export default async function AssetsPage() {
             {page.hero.title1}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#FF9B44]">{page.hero.title2}</span>
           </h1>
-          <p className="text-base md:text-xl text-gray-400 max-w-2xl leading-relaxed">
-            {page.hero.subtitle}
-          </p>
+          <RichText html={page.hero.subtitle} className="text-base md:text-xl text-gray-400 max-w-2xl leading-relaxed" />
         </div>
       </section>
 
@@ -113,13 +112,7 @@ export default async function AssetsPage() {
 
               {/* Right */}
               <div className="lg:col-span-3">
-                <div className="space-y-4 md:space-y-5">
-                  {block.description.split('\n\n').map((para: string, i: number) => (
-                    <p key={i} className="text-gray-400 leading-relaxed text-sm md:text-base">
-                      {para}
-                    </p>
-                  ))}
-                </div>
+                <RichText html={block.description} className="text-gray-400 leading-relaxed text-sm md:text-base space-y-4 md:space-y-5" />
 
                 {block.highlights.length > 0 && (
                   <div className="mt-6 md:mt-10 bg-white/[0.03] border border-white/5 rounded-2xl p-4 md:p-6">
@@ -128,7 +121,7 @@ export default async function AssetsPage() {
                       {block.highlights.map((h: string, i: number) => (
                         <li key={i} className="flex gap-2 md:gap-3">
                           <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0 mt-2 md:mt-2.5" />
-                          <p className="text-gray-400 leading-relaxed text-xs md:text-[15px]">{h}</p>
+                          <RichText html={h} className="text-gray-400 leading-relaxed text-xs md:text-[15px]" />
                         </li>
                       ))}
                     </ul>
@@ -144,7 +137,7 @@ export default async function AssetsPage() {
       <section className="py-16 md:py-24">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6 text-center">
           <h2 className="text-2xl md:text-4xl font-bold mb-4 md:mb-6">{page.cta.title}</h2>
-          <p className="text-gray-400 text-sm md:text-lg mb-6 md:mb-10">{page.cta.description}</p>
+          <RichText html={page.cta.description} className="text-gray-400 text-sm md:text-lg mb-6 md:mb-10" />
           <Link href={page.cta.buttonLink || '/#contact'} className="bg-primary hover:bg-primary-dark text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-primary/25">
             {page.cta.button}
           </Link>

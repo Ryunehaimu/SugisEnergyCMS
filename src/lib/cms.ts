@@ -27,6 +27,10 @@ export async function getCmsData(): Promise<CmsData> {
       if (draft?.data && typeof draft.data === 'object') {
         Object.assign(data, draft.data);
       }
+      // Flag the admin preview so SiteChrome skips the maintenance screen —
+      // the draft contains site.maintenance=true and would otherwise render
+      // "Under Construction" instead of the page being edited.
+      data.__preview = true;
     }
   } catch (error) {
     console.error('Error fetching CMS data from DB:', error);
