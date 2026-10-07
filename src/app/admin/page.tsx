@@ -6,6 +6,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Save, Image as ImageIcon, Video, Loader2, LogOut, Plus, Trash2, LayoutDashboard, Home, FileText, Settings, ChevronDown, ChevronRight, FolderOpen, X, Calendar, Clock, MapPin, Video as VideoIcon, Globe, Eye, Edit2, TrendingUp, BarChart3, Monitor, Tablet, Smartphone, Activity, Search } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
+import RichTextEditor from '@/components/admin/RichTextEditor';
 
 // Friendly labels for the CMS section tabs shown in the sidebar.
 const SECTION_LABELS: Record<string, string> = {
@@ -87,6 +88,31 @@ const SELECT_OPTIONS: Record<string, string[]> = {
 const DATALIST_OPTIONS: Record<string, string[]> = {
   icon: ['chart', 'building', 'globe', 'shield', 'users'],
 };
+
+// Keys that store HTML and are rendered through <RichText> on the public site.
+// Keep this list in sync with RichText usage — other long strings fall back to
+// a plain textarea so HTML never leaks into a plain-text render context.
+const RICH_TEXT_KEYS = new Set(['description', 'text', 'paragraphs', 'subtitle', 'contact', 'content', 'body', 'emptyText']);
+
+// Scalar list keys whose items get the rich-text editor.
+const RICHTEXT_SCALAR_LISTS = new Set(['highlights', 'paragraphs']);
+
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// Converts stored milestone dates to the <input type="month"> format.
+// "March 1990" → "1990-03"; unparseable legacy values (e.g. "2002") return ''
+// so the picker shows empty but the stored value is untouched until edited.
+function toMonthValue(v: string): string {
+  // "1990-03" or a full "1990-03-15" date → keep just the month part.
+  const ym = /^(\d{4}-\d{2})(-\d{2})?$/.exec(v.trim());
+  if (ym) return ym[1];
+  const m = /^([A-Za-z]+)\s+(\d{4})$/.exec(v.trim());
+  if (m) {
+    const idx = MONTH_NAMES.findIndex((n) => n.toLowerCase().startsWith(m[1].toLowerCase().slice(0, 3)));
+    if (idx >= 0) return `${m[2]}-${String(idx + 1).padStart(2, '0')}`;
+  }
+  return '';
+}
 
 type FieldPath = (string | number)[];
 
@@ -193,7 +219,12 @@ const createTemplateFrom = (sample: any): any => {
 const getItemTitle = (item: any): string => {
   if (typeof item === 'string') return item.length > 40 ? `${item.slice(0, 40)}…` : item;
   const label = item?.name || item?.title || item?.label || item?.year || item?.date || item?.href;
-  if (typeof label === 'string' && label) return label.length > 40 ? `${label.slice(0, 40)}…` : label;
+  if (typeof label === 'string' && label) {
+    // Milestone-style dates ("1990-03", "1990-03-15") read nicer as "March 1990".
+    const ym = /^(\d{4})-(\d{2})(-\d{2})?$/.exec(label.trim());
+    const pretty = ym ? `${MONTH_NAMES[Number(ym[2]) - 1]} ${ym[1]}` : label;
+    return pretty.length > 40 ? `${pretty.slice(0, 40)}…` : pretty;
+  }
   return '';
 };
 
@@ -1432,13 +1463,22 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
               {value.map((item, index) => {
                 const itemPath: FieldPath = [...currentPath, index];
                 return (
-                  <div key={index} className="flex items-center gap-3">
+                  <div key={index} className="flex items-start gap-3">
+                    {RICHTEXT_SCALAR_LISTS.has(key) ? (
+                      <div className="flex-1 min-w-0">
+                        <RichTextEditor
+                          value={item ?? ''}
+                          onChange={(html) => ctx.updateField(itemPath, html)}
+                        />
+                      </div>
+                    ) : (
                     <input
                       type="text"
                       value={item ?? ''}
                       onChange={(e) => ctx.updateField(itemPath, e.target.value)}
                       className="flex-1 bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
                     />
+                    )}
                     <button
                       type="button"
                       onClick={() => ctx.removeListItem(itemPath)}
@@ -1665,8 +1705,37 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
       );
     }
 
-    // Date fields
+    // Date fields — milestone dates are month+year only (two dropdowns, since
+    // <input type="month"> is unsupported in Firefox/Safari).
     if (key === 'date') {
+      if (currentPath.includes('milestones')) {
+        const ym = toMonthValue(value ?? '');
+        const [y, m] = ym ? ym.split('-') : ['', ''];
+        const selCls = 'w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm cursor-pointer';
+        const setYM = (ny: string, nm: string) => ctx.updateField(currentPath, ny && nm ? `${ny}-${nm}` : '');
+        const thisYear = new Date().getFullYear();
+        return (
+          <div key={key} data-field={currentPath.join('.')} className="mb-6">
+            <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="relative">
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <select value={m} onChange={(e) => setYM(y || String(thisYear), e.target.value)} className={`${selCls} pl-10`}>
+                  <option value="" disabled>— Month —</option>
+                  {MONTH_NAMES.map((n, i) => <option key={n} value={String(i + 1).padStart(2, '0')}>{n}</option>)}
+                </select>
+              </div>
+              <select value={y} onChange={(e) => setYM(e.target.value, m || '01')} className={selCls}>
+                <option value="" disabled>— Year —</option>
+                {Array.from({ length: thisYear - 1980 + 6 }, (_, i) => thisYear + 5 - i).map((yr) => <option key={yr} value={yr}>{yr}</option>)}
+              </select>
+            </div>
+            {value && !ym && (
+              <p className="text-xs text-amber-600 mt-1.5">Current value "{value}" has no month — pick a new date to update it.</p>
+            )}
+          </div>
+        );
+      }
       return (
         <div key={key} data-field={currentPath.join('.')} className="mb-6">
           <label className="block text-sm font-bold text-gray-700 mb-2">{prettyLabel(key)}</label>
@@ -1676,7 +1745,8 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
               type="date"
               value={value ?? ''}
               onChange={(e) => ctx.updateField(currentPath, e.target.value)}
-              className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm"
+              onClick={(e) => (e.target as HTMLInputElement).showPicker?.()}
+              className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all shadow-sm cursor-pointer"
             />
           </div>
         </div>
@@ -1855,16 +1925,24 @@ function renderFields(obj: any, path: FieldPath, ctx: FieldContext) {
       );
     }
 
-    // Text fields
+    // Text fields — whitelisted keys get the rich-text editor (their values are
+    // rendered as HTML by <RichText> on the site); other long strings get a
+    // plain textarea so no HTML tags end up in plain-text render contexts.
     const strValue = typeof value === 'string' ? value : String(value ?? '');
-    const isMultiline = strValue.length > 100 || key.includes('description') || key.includes('text') || key.includes('paragraphs');
+    const isRichText = RICH_TEXT_KEYS.has(key);
+    const isMultiline = !isRichText && strValue.length > 100;
 
     return (
       <div key={key} data-field={currentPath.join('.')} className="mb-6">
         <label className="block text-sm font-semibold text-gray-700 mb-2">
           {prettyLabel(key)}
         </label>
-        {isMultiline ? (
+        {isRichText ? (
+          <RichTextEditor
+            value={strValue}
+            onChange={(html) => ctx.updateField(currentPath, html)}
+          />
+        ) : isMultiline ? (
           <textarea
             value={strValue}
             onChange={(e) => ctx.updateField(currentPath, e.target.value)}

@@ -1,4 +1,5 @@
 import { getCmsData } from '@/lib/cms';
+import RichText from '@/components/RichText';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -9,6 +10,14 @@ export const metadata: Metadata = {
 
 // CMS content lives in the database — render at request time.
 export const dynamic = 'force-dynamic';
+
+// Milestone dates are stored as "YYYY-MM" from the month picker — display them
+// as "March 1990". Legacy free-text values pass through unchanged.
+function formatMonthYear(v: string): string {
+  const m = /^(\d{4})-(\d{2})(-\d{2})?$/.exec(v || '');
+  if (!m) return v;
+  return new Date(Number(m[1]), Number(m[2]) - 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+}
 
 export default async function AboutPage() {
   const cms = await getCmsData();
@@ -25,9 +34,7 @@ export default async function AboutPage() {
             {page.hero.title1}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#FF9B44]">{page.hero.title2}</span>
           </h1>
-          <p className="text-base md:text-xl text-gray-400 max-w-2xl leading-relaxed">
-            {page.hero.subtitle}
-          </p>
+          <RichText html={page.hero.subtitle} className="text-base md:text-xl text-gray-400 max-w-2xl leading-relaxed" />
         </div>
       </section>
 
@@ -40,9 +47,7 @@ export default async function AboutPage() {
                 <p className="text-primary font-black text-xl md:text-2xl tracking-tight">{page.definition.word}</p>
                 <p className="text-gray-300 text-lg md:text-xl italic mt-1">&ldquo;{page.definition.meaning}&rdquo;</p>
               </div>
-              <p className="text-gray-400 text-base md:text-lg leading-relaxed">
-                {page.definition.description}
-              </p>
+              <RichText html={page.definition.description} className="text-gray-400 text-base md:text-lg leading-relaxed" />
             </div>
             <div className="flex flex-col gap-4 md:gap-6">
               {page.stats.map((item: { id: string; label: string; value: string; description: string }) => (
@@ -51,7 +56,7 @@ export default async function AboutPage() {
                     <span className="text-gray-500 text-[10px] md:text-xs uppercase tracking-wider block mb-1">{item.label}</span>
                     <span className="text-primary font-black text-2xl md:text-3xl">{item.value}</span>
                   </div>
-                  <p className="text-gray-400 text-xs md:text-sm">{item.description}</p>
+                  <RichText html={item.description} className="text-gray-400 text-xs md:text-sm" />
                 </div>
               ))}
             </div>
@@ -67,7 +72,7 @@ export default async function AboutPage() {
           <div className="grid lg:grid-cols-2 gap-8 md:gap-16 mb-8 md:mb-16">
             <div className="space-y-4 md:space-y-6">
               {page.history.paragraphs.map((p: string, i: number) => (
-                <p key={i} className="text-gray-400 leading-relaxed text-sm md:text-lg">{p}</p>
+                <RichText key={i} html={p} className="text-gray-400 leading-relaxed text-sm md:text-lg" />
               ))}
             </div>
             <div>
@@ -75,8 +80,8 @@ export default async function AboutPage() {
                 {page.history.milestones.map((m: { id: string; date: string; text: string }) => (
                   <div key={m.id} className="relative mb-6 md:mb-8 last:mb-0">
                     <div className="absolute -left-[21px] md:-left-[25px] top-1 w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-primary border-2 border-[#0B1117]" />
-                    <span className="text-primary text-[10px] md:text-xs font-bold uppercase tracking-wider block mb-1">{m.date}</span>
-                    <p className="text-gray-300 leading-relaxed text-sm md:text-base">{m.text}</p>
+                    <span className="text-primary text-[10px] md:text-xs font-bold uppercase tracking-wider block mb-1">{formatMonthYear(m.date)}</span>
+                    <RichText html={m.text} className="text-gray-300 leading-relaxed text-sm md:text-base" />
                   </div>
                 ))}
               </div>
@@ -92,7 +97,7 @@ export default async function AboutPage() {
             <div>
               <span className="text-primary font-bold text-xs md:text-sm tracking-widest uppercase mb-4 block">{page.philosophy.label}</span>
               <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-6 md:mb-8 tracking-tight">{page.philosophy.title}</h2>
-              <p className="text-gray-400 text-base md:text-lg leading-relaxed">{page.philosophy.text}</p>
+              <RichText html={page.philosophy.text} className="text-gray-400 text-base md:text-lg leading-relaxed" />
             </div>
             <div className="flex justify-center">
               <div className="w-48 h-48 md:w-64 md:h-64 rounded-full border-2 border-primary/30 flex items-center justify-center relative">
@@ -113,7 +118,7 @@ export default async function AboutPage() {
           <span className="text-primary font-bold text-xs md:text-sm tracking-widest uppercase mb-4 block">{page.vision.label}</span>
           <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-8 md:mb-12 tracking-tight max-w-2xl">{page.vision.title}</h2>
           <div className="max-w-3xl bg-white/[0.03] border border-white/5 rounded-3xl p-6 md:p-10">
-            <p className="text-gray-300 text-base md:text-xl leading-relaxed whitespace-pre-line">{page.vision.text}</p>
+            <RichText html={page.vision.text} className="text-gray-300 text-base md:text-xl leading-relaxed" />
           </div>
           <div className="flex gap-3 md:gap-4 mt-8 md:mt-12 flex-wrap">
             {page.vision.button && (

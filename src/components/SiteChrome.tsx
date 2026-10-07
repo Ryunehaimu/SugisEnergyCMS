@@ -13,7 +13,7 @@ export default function SiteChrome({
 }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith('/admin');
-  const maintenance = !isAdmin && cms?.site?.maintenance === true;
+  const maintenance = !isAdmin && !cms?.__preview && cms?.site?.maintenance === true;
 
   if (maintenance) {
     const logoText = cms?.site?.logoText || 'SUGIH ENERGY';

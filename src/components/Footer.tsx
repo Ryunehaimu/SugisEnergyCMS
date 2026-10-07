@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import RichText from '@/components/RichText';
 
 export default function Footer({ cms }: { cms: any }) {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -30,22 +31,16 @@ export default function Footer({ cms }: { cms: any }) {
                 <p className="text-gray-500 text-[10px] md:text-xs">{ticker}</p>
               </div>
             </div>
-            <p className="max-w-md leading-relaxed mb-6 md:mb-10 text-gray-400 text-[12px] md:text-[14px]">
-              {footer.description}
-            </p>
+            <RichText html={footer.description} className="max-w-md leading-relaxed mb-6 md:mb-10 text-gray-400 text-[12px] md:text-[14px]" />
 
             <div className="grid sm:grid-cols-2 gap-6 md:gap-8 mb-8 md:mb-12">
               <div>
                 <h5 className="text-white font-bold mb-2 md:mb-3 uppercase tracking-wider text-[10px] md:text-[11px]">HEAD OFFICE</h5>
-                <div className="whitespace-pre-line leading-relaxed text-gray-400 text-[11px] md:text-[13px]">
-                  {footer.headOffice}
-                </div>
+                <RichText html={footer.headOffice} className="leading-relaxed text-gray-400 text-[11px] md:text-[13px]" />
               </div>
               <div>
                 <h5 className="text-white font-bold mb-2 md:mb-3 uppercase tracking-wider text-[10px] md:text-[11px]">CONTACT & RELATIONS</h5>
-                <div className="whitespace-pre-line leading-relaxed text-gray-400 text-[11px] md:text-[13px]">
-                  {footer.contact}
-                </div>
+                <RichText html={footer.contact} className="leading-relaxed text-gray-400 text-[11px] md:text-[13px]" />
               </div>
             </div>
 
@@ -60,7 +55,7 @@ export default function Footer({ cms }: { cms: any }) {
 
           <div className="bg-white/[0.02] p-5 md:p-8 lg:p-10 rounded-2xl border border-white/5 backdrop-blur-sm">
             <h5 className="text-white font-bold mb-2 text-lg md:text-xl tracking-tight">{form.title || 'Institutional Investor Inquiries'}</h5>
-            <p className="mb-5 md:mb-8 leading-relaxed text-gray-400 text-[11px] md:text-[13px]">{form.description}</p>
+            <RichText html={form.description} className="mb-5 md:mb-8 leading-relaxed text-gray-400 text-[11px] md:text-[13px]" />
 
             <form
               className="space-y-4 md:space-y-5"

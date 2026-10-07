@@ -1,4 +1,5 @@
 import { getCmsData } from '@/lib/cms';
+import RichText from '@/components/RichText';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -77,11 +78,7 @@ export default async function ForewordPage() {
               </h1>
 
               <div className="space-y-4 md:space-y-6 text-base md:text-lg leading-relaxed">
-                {String(page.text).split('\n\n').map((paragraph: string, i: number) => (
-                  <p key={i} className={i === 0 ? 'text-gray-200 font-medium' : 'text-gray-400'}>
-                    {paragraph}
-                  </p>
-                ))}
+                <RichText html={page.text} className="text-gray-400 [&>p:first-child]:text-gray-200 [&>p:first-child]:font-medium space-y-4 md:space-y-6" />
               </div>
 
               <div className="mt-8 md:mt-12 pt-6 md:pt-8 border-t border-white/10">

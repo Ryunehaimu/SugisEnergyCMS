@@ -1,4 +1,5 @@
 import { getCmsData } from '@/lib/cms';
+import RichText from '@/components/RichText';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -42,13 +43,7 @@ function MemberList({ members }: { members: BoardMember[] }) {
                 <p className="text-primary font-medium mt-1 text-sm md:text-base">{person.title}</p>
               </div>
             </div>
-            <div className="space-y-3 md:space-y-4">
-              {person.description.split('\n\n').map((para: string, i: number) => (
-                <p key={i} className="text-gray-400 leading-relaxed text-sm md:text-base">
-                  {para}
-                </p>
-              ))}
-            </div>
+            <RichText html={person.description} className="text-gray-400 leading-relaxed text-sm md:text-base space-y-3 md:space-y-4" />
           </div>
         </div>
       ))}
@@ -71,9 +66,7 @@ export default async function BoardPage() {
             {page.hero.title1}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#FF9B44]">{page.hero.title2}</span>
           </h1>
-          <p className="text-base md:text-xl text-gray-400 max-w-2xl leading-relaxed">
-            {page.hero.subtitle}
-          </p>
+          <RichText html={page.hero.subtitle} className="text-base md:text-xl text-gray-400 max-w-2xl leading-relaxed" />
         </div>
       </section>
 
@@ -99,7 +92,7 @@ export default async function BoardPage() {
       <section className="py-16 md:py-24 border-t border-white/5">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6 text-center">
           <h2 className="text-2xl md:text-4xl font-bold mb-4 md:mb-6">{page.cta.title}</h2>
-          <p className="text-gray-400 text-sm md:text-lg mb-6 md:mb-10">{page.cta.description}</p>
+          <RichText html={page.cta.description} className="text-gray-400 text-sm md:text-lg mb-6 md:mb-10" />
           <div className="flex justify-center gap-3 md:gap-4 flex-wrap">
             {page.cta.button1 && (
               <Link href={page.cta.button1Link || '/#contact'} className="bg-primary hover:bg-primary-dark text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-primary/25">

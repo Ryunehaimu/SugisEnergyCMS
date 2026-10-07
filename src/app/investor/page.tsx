@@ -1,4 +1,5 @@
 import { getCmsData } from '@/lib/cms';
+import RichText from '@/components/RichText';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -29,9 +30,7 @@ export default async function InvestorPage() {
             {page.hero.title1}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#FF9B44]">{page.hero.title2}</span>
           </h1>
-          <p className="text-base md:text-lg lg:text-xl text-gray-400 max-w-2xl leading-relaxed">
-            {page.hero.subtitle}
-          </p>
+          <RichText html={page.hero.subtitle} className="text-base md:text-lg lg:text-xl text-gray-400 max-w-2xl leading-relaxed" />
         </div>
       </section>
 
@@ -96,9 +95,7 @@ export default async function InvestorPage() {
                           </div>
                         )}
 
-                        <p className="text-gray-600 leading-relaxed max-w-xl mx-auto mb-8 md:mb-10 text-sm md:text-base">
-                          {featured.description}
-                        </p>
+                        <RichText html={featured.description} className="text-gray-600 leading-relaxed max-w-xl mx-auto mb-8 md:mb-10 text-sm md:text-base" />
 
                         <div className="flex flex-wrap items-center justify-center gap-3">
                           {featured.documentUrl && (
@@ -177,7 +174,7 @@ export default async function InvestorPage() {
                           </span>
                         )}
                       </div>
-                      <p className="text-gray-400 leading-relaxed mb-4 md:mb-6 text-sm md:text-base">{announcement.description}</p>
+                      <RichText html={announcement.description} className="text-gray-400 leading-relaxed mb-4 md:mb-6 text-sm md:text-base" />
                       
                       <div className="flex flex-wrap gap-2 md:gap-3">
                         {announcement.documentUrl && (
@@ -224,7 +221,7 @@ export default async function InvestorPage() {
           })()}
           {(!page.announcements || page.announcements.length === 0) && (
             <div className="text-center py-12 md:py-16">
-              <p className="text-gray-400 text-sm md:text-lg">{page.emptyText || 'No announcements have been published yet. Please check back soon.'}</p>
+              <RichText html={page.emptyText || 'No announcements have been published yet. Please check back soon.'} className="text-gray-400 text-sm md:text-lg" />
             </div>
           )}
         </div>
@@ -234,7 +231,7 @@ export default async function InvestorPage() {
       <section className="py-16 md:py-24">
         <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6 text-center">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-4 md:mb-6">{page.cta.title}</h2>
-          <p className="text-gray-400 text-sm md:text-lg mb-6 md:mb-10 max-w-2xl mx-auto">{page.cta.description}</p>
+          <RichText html={page.cta.description} className="text-gray-400 text-sm md:text-lg mb-6 md:mb-10 max-w-2xl mx-auto" />
           {page.cta.button && (
             <Link href={page.cta.buttonLink || '/#contact'} className="bg-primary hover:bg-primary-dark text-white px-8 md:px-10 py-3 md:py-4 rounded-full font-bold tracking-wider text-xs md:text-sm transition-all shadow-lg shadow-primary/25">
               {page.cta.button}

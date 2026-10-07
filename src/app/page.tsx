@@ -1,4 +1,5 @@
 import { getCmsData } from '@/lib/cms';
+import RichText from '@/components/RichText';
 import Link from 'next/link';
 import React from 'react';
 
@@ -45,9 +46,7 @@ export default async function Home() {
                 <span className="block text-white">{cms.hero.title1}</span>
                 <span className="block text-white">{cms.hero.title2}</span>
               </h1>
-              <p className="text-sm sm:text-base md:text-lg text-gray-300 mb-7 md:mb-10 max-w-xl leading-relaxed">
-                {cms.hero.subtitle}
-              </p>
+              <RichText html={cms.hero.subtitle} className="text-sm sm:text-base md:text-lg text-gray-300 mb-7 md:mb-10 max-w-xl leading-relaxed" />
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
                 {cms.hero.button1 && (
                   <Link href={cms.hero.button1Link || '/about'} className="bg-[#FF6B00] hover:bg-[#e66000] text-white px-7 py-3 rounded-full font-bold tracking-wider text-sm transition-all shadow-lg shadow-[#FF6B00]/25 text-center">
@@ -72,9 +71,10 @@ export default async function Home() {
             <div className="inline-flex items-center gap-2 border border-[#FF6B00]/30 bg-[#FF6B00]/5 px-4 py-2 rounded-full mb-10">
               <span className="text-[#FF6B00] text-[10px] font-bold tracking-[0.2em] uppercase">OUR CORPORATE MISSION</span>
             </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.2] mb-12 max-w-5xl mx-auto tracking-tight">
-              {cms.mission.text}
-            </h2>
+            <RichText
+              html={cms.mission.text}
+              className="text-4xl md:text-5xl lg:text-6xl font-bold leading-[1.2] mb-12 max-w-5xl mx-auto tracking-tight"
+            />
             <div className="flex justify-center flex-wrap gap-4">
               {cms.mission.button1 && (
                 <Link href={cms.mission.button1Link || '/about'} className="bg-[#FF6B00] hover:bg-[#e66000] text-white px-8 py-3.5 rounded-full font-bold tracking-wider text-xs transition-all">
@@ -102,9 +102,7 @@ export default async function Home() {
                   {cms.about.title1}<br />
                   {cms.about.title2}
                 </h2>
-                <p className="text-gray-600 leading-relaxed mb-8">
-                  {cms.about.description}
-                </p>
+                <RichText html={cms.about.description} className="text-gray-600 leading-relaxed mb-8" />
                 {cms.about.button && (
                   <Link href={cms.about.buttonLink || '/about'} className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-700 text-white px-6 py-3 rounded-md font-bold tracking-wider text-xs transition-all mb-12">
                     {cms.about.button}
@@ -118,7 +116,7 @@ export default async function Home() {
                         {iconMap[card.icon] ?? null}
                       </div>
                       <h4 className="font-bold text-sm mb-2 text-gray-900">{card.title}</h4>
-                      <p className="text-gray-500 text-[11px] leading-relaxed">{card.description}</p>
+                      <RichText html={card.description} className="text-gray-500 text-[11px] leading-relaxed" />
                     </div>
                   ))}
                 </div>
@@ -203,9 +201,7 @@ export default async function Home() {
                 <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">
                   {cms.exploration.title}
                 </h2>
-                <p className="text-gray-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
-                  {cms.exploration.description}
-                </p>
+                <RichText html={cms.exploration.description} className="text-gray-600 text-sm md:text-base leading-relaxed mb-6 md:mb-8" />
                 {cms.exploration.button && (
                   <Link href={cms.exploration.buttonLink || '/assets'} className="inline-flex items-center gap-2 bg-[#FF6B00] hover:bg-[#e66000] text-white px-6 md:px-8 py-3 md:py-3.5 rounded-full font-bold tracking-wider text-xs transition-all mb-6 md:mb-10">
                     {cms.exploration.button}
@@ -222,9 +218,7 @@ export default async function Home() {
                             <h4 className="font-bold text-gray-900 text-base md:text-lg">{block.name}</h4>
                             <span className="bg-[#E8F5E9] text-[#2E7D32] text-[7px] md:text-[8px] font-bold tracking-widest px-2 md:px-2.5 py-1 rounded-sm uppercase whitespace-nowrap">{block.status}</span>
                           </div>
-                          <p className="text-gray-500 text-xs md:text-[13px] leading-relaxed mb-3 md:mb-4">
-                            {block.description}
-                          </p>
+                          <RichText html={block.description} className="text-gray-500 text-xs md:text-[13px] leading-relaxed mb-3 md:mb-4" />
                           <div className="flex flex-wrap items-center gap-1 md:gap-2 text-[7px] md:text-[8px] font-bold text-gray-400 tracking-widest uppercase">
                             <span>{block.details?.split('|')[0]?.trim()}</span>
                             {block.details?.split('|').length > 1 && (
@@ -253,9 +247,7 @@ export default async function Home() {
               <div className="lg:col-span-2">
                 <span className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] tracking-widest uppercase mb-4 block">LONG-TERM STRATEGY</span>
                 <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">{cms.strategy.title}</h2>
-                <p className="text-gray-400 text-sm md:text-base leading-relaxed mb-6 md:mb-8">
-                  {cms.strategy.description}
-                </p>
+                <RichText html={cms.strategy.description} className="text-gray-400 text-sm md:text-base leading-relaxed mb-6 md:mb-8" />
                 <ul className="space-y-3 md:space-y-4 mb-6 md:mb-10">
                   {(cms.strategy.list || []).map((item: string, i: number) => (
                     <li key={i} className="flex items-start gap-3">
@@ -279,9 +271,9 @@ export default async function Home() {
                     <div key={m.id} className="w-[85vw] sm:w-[calc(50%-12px)] md:w-[calc(50%-12px)] flex-none snap-start bg-[#111822] rounded-2xl p-4 md:p-8 flex flex-col justify-between border border-white/5 shadow-2xl h-full min-h-[250px] md:min-h-[300px]">
                       <div>
                         <p className="text-[#FF6B00] font-black text-3xl md:text-5xl mb-2 md:mb-4">{m.year}</p>
-                        <p className="text-gray-400 text-[9px] md:text-[10px] font-bold tracking-widest mb-2 md:mb-4 uppercase">{m.subtitle}</p>
+                        <RichText html={m.subtitle} className="text-gray-400 text-[9px] md:text-[10px] font-bold tracking-widest mb-2 md:mb-4 uppercase" />
                         <h4 className="text-white font-bold text-lg md:text-xl mb-2 md:mb-4 tracking-tight">{m.title}</h4>
-                        <p className="text-gray-400 text-xs md:text-[13px] leading-relaxed mb-4 md:mb-8">{m.description}</p>
+                        <RichText html={m.description} className="text-gray-400 text-xs md:text-[13px] leading-relaxed mb-4 md:mb-8" />
                       </div>
                       <div className="text-gray-600 text-[8px] md:text-[9px] font-bold tracking-widest uppercase mt-auto">
                         MILESTONE 0{i + 1} // {m.subtitle}
@@ -302,7 +294,7 @@ export default async function Home() {
             <div className="max-w-2xl mb-8 md:mb-16">
               <span className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] tracking-widest uppercase mb-4 block">BOARD OF DIRECTORS & COMMISSIONERS</span>
               <h2 className="text-2xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 tracking-tight">{cms.board.title}</h2>
-              <p className="text-gray-600 text-sm md:text-base leading-relaxed">{cms.board.description}</p>
+              <RichText html={cms.board.description} className="text-gray-600 text-sm md:text-base leading-relaxed" />
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -313,7 +305,7 @@ export default async function Home() {
                   </div>
                   <h4 className="font-bold text-gray-900 mb-1 text-sm md:text-[15px]">{member.name}</h4>
                   <p className="text-[#FF6B00] font-bold text-[9px] md:text-[10px] uppercase mb-2 md:mb-3 tracking-wider">{member.title}</p>
-                  <p className="text-gray-500 text-[11px] md:text-[12px] leading-relaxed line-clamp-3">{member.description.split('\n\n')[0]}</p>
+                  <RichText html={member.description} className="text-gray-500 text-[11px] md:text-[12px] leading-relaxed line-clamp-3" />
                 </div>
               ))}
             </div>
@@ -346,7 +338,7 @@ export default async function Home() {
                         <path d="M11.6667 30C5.22335 30 0 24.7766 0 18.3333C0 12.3937 4.43799 7.4912 10.1873 6.78659L11.6667 0L17.5 1.66667L15.3409 11.5178C16.7323 13.0645 17.5 15.1124 17.5 18.3333C17.5 24.7766 12.2766 30 5.83333 30H11.6667ZM34.1667 30C27.7234 30 22.5 24.7766 22.5 18.3333C22.5 12.3937 26.938 7.4912 32.6873 6.78659L34.1667 0L40 1.66667L37.8409 11.5178C39.2323 13.0645 40 15.1124 40 18.3333C40 24.7766 34.7766 30 28.3333 30H34.1667Z"/>
                      </svg>
                   </div>
-                  <h2 className="text-xl sm:text-2xl md:text-4xl font-bold mb-6 md:mb-8 tracking-tight max-w-2xl leading-snug md:leading-tight whitespace-pre-wrap">{cms.foreword.text}</h2>
+                  <RichText html={cms.foreword.text} className="text-xl sm:text-2xl md:text-4xl font-bold mb-6 md:mb-8 tracking-tight max-w-2xl leading-snug md:leading-tight" />
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between border-t border-gray-100 mt-8 pt-6 md:mt-12 md:pt-8 gap-5 md:gap-6">
