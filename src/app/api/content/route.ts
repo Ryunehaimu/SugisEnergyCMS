@@ -14,7 +14,13 @@ export async function GET(request: NextRequest) {
     try {
       const contents = await prisma.cmsContent.findMany();
       contents.forEach((item: { key: string; data: unknown }) => {
-        data[item.key] = item.data;
+        const fallback = data[item.key];
+        // Shallow-merge so newly added default keys still appear when the
+        // stored section object predates them (e.g. new CMS fields).
+        data[item.key] =
+          fallback && item.data && typeof fallback === 'object' && typeof item.data === 'object' && !Array.isArray(fallback) && !Array.isArray(item.data)
+            ? { ...fallback, ...item.data }
+            : item.data;
       });
     } catch (error) {
       console.error('Error fetching CMS data from DB:', error);
