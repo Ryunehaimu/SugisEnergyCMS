@@ -92,7 +92,7 @@ const DATALIST_OPTIONS: Record<string, string[]> = {
 // Keys that store HTML and are rendered through <RichText> on the public site.
 // Keep this list in sync with RichText usage — other long strings fall back to
 // a plain textarea so HTML never leaks into a plain-text render context.
-const RICH_TEXT_KEYS = new Set(['description', 'text', 'paragraphs', 'subtitle', 'contact', 'content', 'body', 'emptyText']);
+const RICH_TEXT_KEYS = new Set(['description', 'text', 'paragraphs', 'subtitle', 'contact', 'content', 'body', 'emptyText', 'imageText']);
 
 // Scalar list keys whose items get the rich-text editor.
 const RICHTEXT_SCALAR_LISTS = new Set(['highlights', 'paragraphs']);
