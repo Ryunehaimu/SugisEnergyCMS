@@ -18,7 +18,11 @@ export async function getCmsData(): Promise<CmsData> {
   try {
     const contents = await prisma.cmsContent.findMany();
     contents.forEach((item) => {
-      data[item.key] = item.data;
+      const fallback = data[item.key];
+      data[item.key] =
+        fallback && item.data && typeof fallback === 'object' && typeof item.data === 'object' && !Array.isArray(fallback) && !Array.isArray(item.data)
+          ? { ...fallback, ...item.data }
+          : item.data;
     });
 
     const { isEnabled } = await draftMode();

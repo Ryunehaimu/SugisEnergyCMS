@@ -122,9 +122,7 @@ export default function Footer({ cms }: { cms: any }) {
 
       <div className="max-w-[90%] xl:max-w-[88%] mx-auto px-4 md:px-6 relative z-10">
         <div className="relative py-6 md:py-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4">
-          <div className="text-[10px] md:text-[12px] text-gray-500 text-center md:text-left">
-            {footer.copyright}
-          </div>
+          <RichText html={footer.copyright} className="text-[10px] md:text-[12px] text-gray-500 text-center md:text-left" />
           <div className="flex gap-3 md:gap-6 text-[10px] md:text-[12px] text-gray-500 flex-wrap justify-center">
             {legalLinks.map((link, i) => (
               <Link key={link.id || i} href={link.href} className="hover:text-white transition-colors">{link.label}</Link>
