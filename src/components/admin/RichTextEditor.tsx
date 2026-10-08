@@ -59,9 +59,12 @@ function RichTextEditor({
 
   return (
     <div className="rich-text-editor">
+      {/* Uncontrolled on purpose: feeding the parent state back as `value`
+          makes Quill eat keystrokes and loop '' ↔ '<p><br></p>' on empty
+          fields. The editor remounts with fresh content on every open. */}
       <ReactQuill
         theme="snow"
-        value={html}
+        defaultValue={html}
         onChange={(v) => onChange(v === '<p><br></p>' ? '' : v)}
         modules={MODULES}
       />
