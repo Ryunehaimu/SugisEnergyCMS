@@ -115,6 +115,9 @@ const explorationSchema = z.object({
   button: z.string().max(100),
   buttonLink: z.string().max(500).optional(),
   image: z.string().max(500).optional(),
+  imageBadge: z.string().max(100).optional(),
+  imageTitle: z.string().max(200).optional(),
+  imageText: z.string().max(500).optional(),
   blocks: z.array(blockSchema),
 });
 
@@ -284,6 +287,7 @@ const footerSchema = z.object({
   headOffice: z.string().max(500),
   contact: z.string().max(500),
   links: z.array(footerLinkSchema).optional(),
+  legalLinks: z.array(footerLinkSchema).optional(),
   form: z.object({
     title: z.string().max(200),
     description: z.string().max(1000),

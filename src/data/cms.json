@@ -128,6 +128,9 @@
     "button": "VIEW ASSET PORTFOLIO →",
     "buttonLink": "/assets",
     "image": "",
+    "imageBadge": "ACTIVE BASIN",
+    "imageTitle": "Sumatra Drilling Concessions",
+    "imageText": "Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.",
     "blocks": [
       {
         "id": "lemang",
@@ -489,6 +492,23 @@
         "id": "fl6",
         "label": "INVESTOR PORTAL",
         "href": "/investor"
+      }
+    ],
+    "legalLinks": [
+      {
+        "id": "ll1",
+        "label": "Privacy Policy",
+        "href": "#"
+      },
+      {
+        "id": "ll2",
+        "label": "Terms of Disclosure",
+        "href": "#"
+      },
+      {
+        "id": "ll3",
+        "label": "IDX Disclosures",
+        "href": "#"
       }
     ],
     "form": {

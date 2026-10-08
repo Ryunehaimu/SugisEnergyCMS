@@ -13,6 +13,11 @@ export default function Footer({ cms }: { cms: any }) {
   const companyName = footer.companyName || 'PT SUGIH ENERGY TBK';
   const ticker = footer.ticker || 'Indonesia Stock Exchange: SUGI';
   const links: { id?: string; label: string; href: string }[] = footer.links || [];
+  const legalLinks: { id?: string; label: string; href: string }[] = footer.legalLinks ?? [
+    { label: 'Privacy Policy', href: '#' },
+    { label: 'Terms of Disclosure', href: '#' },
+    { label: 'IDX Disclosures', href: '#' },
+  ];
   const form = footer.form || {};
 
   return (
@@ -121,9 +126,9 @@ export default function Footer({ cms }: { cms: any }) {
             {footer.copyright}
           </div>
           <div className="flex gap-3 md:gap-6 text-[10px] md:text-[12px] text-gray-500 flex-wrap justify-center">
-            <Link href="#" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="#" className="hover:text-white transition-colors">Terms of Disclosure</Link>
-            <Link href="#" className="hover:text-white transition-colors">IDX Disclosures</Link>
+            {legalLinks.map((link, i) => (
+              <Link key={link.id || i} href={link.href} className="hover:text-white transition-colors">{link.label}</Link>
+            ))}
           </div>
         </div>
       </div>

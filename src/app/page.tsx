@@ -190,9 +190,11 @@ export default async function Home() {
                   )}
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-4 md:p-8 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-                  <span className="bg-[#FF6B00] text-white text-[8px] md:text-[9px] font-bold tracking-widest px-2 md:px-3 py-1 md:py-1.5 rounded-sm inline-block mb-2 md:mb-4 uppercase">ACTIVE BASIN</span>
-                  <h3 className="text-white font-bold text-lg md:text-2xl mb-1 md:mb-2 tracking-tight">Sumatra Drilling Concessions</h3>
-                  <p className="text-gray-200 text-xs md:text-sm max-w-sm leading-relaxed">Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.</p>
+                  {cms.exploration.imageBadge && (
+                    <span className="bg-[#FF6B00] text-white text-[8px] md:text-[9px] font-bold tracking-widest px-2 md:px-3 py-1 md:py-1.5 rounded-sm inline-block mb-2 md:mb-4 uppercase">{cms.exploration.imageBadge}</span>
+                  )}
+                  <h3 className="text-white font-bold text-lg md:text-2xl mb-1 md:mb-2 tracking-tight">{cms.exploration.imageTitle || 'Sumatra Drilling Concessions'}</h3>
+                  <RichText html={cms.exploration.imageText || 'Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.'} className="text-gray-200 text-xs md:text-sm max-w-sm leading-relaxed" />
                 </div>
               </div>
 
