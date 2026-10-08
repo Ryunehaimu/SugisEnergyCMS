@@ -65,7 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
   openGraph: {
     type: "website",
     locale: "en_ID",
-    url: "https://sugihenergy.com",
+    url: "https://sugihenergy.co",
     title: "Sugih Energy - Energy for Indonesia",
     description: "Pioneering responsible oil and natural gas resource exploration across prime Sumatra basins.",
     siteName: "Sugih Energy",
