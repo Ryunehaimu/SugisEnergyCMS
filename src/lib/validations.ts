@@ -115,9 +115,9 @@ const explorationSchema = z.object({
   button: z.string().max(100),
   buttonLink: z.string().max(500).optional(),
   image: z.string().max(500).optional(),
-  imageBadge: z.string().max(100).optional(),
-  imageTitle: z.string().max(200).optional(),
-  imageText: z.string().max(500).optional(),
+  overlayBadge: z.string().max(100).optional(),
+  overlayTitle: z.string().max(200).optional(),
+  overlayText: z.string().max(500).optional(),
   blocks: z.array(blockSchema),
 });
 
