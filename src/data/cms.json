@@ -128,9 +128,9 @@
     "button": "VIEW ASSET PORTFOLIO →",
     "buttonLink": "/assets",
     "image": "",
-    "imageBadge": "ACTIVE BASIN",
-    "imageTitle": "Sumatra Drilling Concessions",
-    "imageText": "Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.",
+    "overlayBadge": "ACTIVE BASIN",
+    "overlayTitle": "Sumatra Drilling Concessions",
+    "overlayText": "Continuous technical logging, reservoir mapping, and seismic evaluation across key target horizons.",
     "blocks": [
       {
         "id": "lemang",
