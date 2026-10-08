@@ -287,6 +287,7 @@ const footerSchema = z.object({
   headOffice: z.string().max(500),
   contact: z.string().max(500),
   links: z.array(footerLinkSchema).optional(),
+  legalLinks: z.array(footerLinkSchema).optional(),
   form: z.object({
     title: z.string().max(200),
     description: z.string().max(1000),

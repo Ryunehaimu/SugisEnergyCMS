@@ -58,6 +58,7 @@ const ARRAY_ITEM_TEMPLATES: Record<string, Record<string, string>> = {
   commissioners: { id: '', name: '', title: '', description: '', image: '' },
   participation: { name: '', percentage: '' },
   links: { id: '', label: '', href: '/' },
+  legalLinks: { id: '', label: '', href: '/' },
   announcements: { id: '', type: '', title: '', date: '', time: '', location: '', description: '', documentUrl: '', documentLabel: '', meetingType: 'offline', zoomLink: '', mapsLink: '' },
 };
 

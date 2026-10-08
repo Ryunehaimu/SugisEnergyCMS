@@ -494,6 +494,23 @@
         "href": "/investor"
       }
     ],
+    "legalLinks": [
+      {
+        "id": "ll1",
+        "label": "Privacy Policy",
+        "href": "#"
+      },
+      {
+        "id": "ll2",
+        "label": "Terms of Disclosure",
+        "href": "#"
+      },
+      {
+        "id": "ll3",
+        "label": "IDX Disclosures",
+        "href": "#"
+      }
+    ],
     "form": {
       "title": "Institutional Investor Inquiries",
       "description": "Submit your inquiry directly to our corporate communications and investor relations desk.",
