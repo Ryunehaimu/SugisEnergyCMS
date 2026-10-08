@@ -11,7 +11,7 @@ const ContentSecurityPolicy = `
   font-src 'self' https://fonts.gstatic.com;
   img-src 'self' data: blob: /uploads/ https://www.googletagmanager.com https://*.google-analytics.com https://*.googletagmanager.com;
   media-src 'self' /uploads/;
-  connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;
+  connect-src 'self' https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;
   frame-src https://www.googletagmanager.com;
   frame-ancestors 'self';
 `.replace(/\n/g, ' ').trim();
